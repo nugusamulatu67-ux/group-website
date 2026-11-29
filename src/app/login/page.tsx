@@ -28,7 +28,7 @@ export default async function LoginPage() {
           </div>
         </div>
         <div className="login-developer">
-          <Image src={developerPortrait} alt="Nugusa Mulatu" width={104} height={104} className="developer-portrait" priority />
+          <Image src={developerPortrait} alt="Nugusa Mulatu" width={104} height={104} sizes="(max-width: 760px) 72px, 88px" className="developer-portrait" priority />
           <div className="developer-copy">
             <span className="developer-label">Developed by</span>
             <h2>Nugusa Mulatu</h2>

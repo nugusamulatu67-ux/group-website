@@ -1,0 +1,241 @@
+# Campus Collective
+
+A private, responsive academic workspace for a college study group. Campus Collective keeps semester subjects, shared materials, announcements, team profiles, and assignment projects in one place.
+
+Built with Next.js, TypeScript, Drizzle ORM, and libSQL/SQLite. It runs locally with a file database and is ready for persistent serverless storage through Turso on Vercel.
+
+Repository: [nugusamulatu67-ux/group-website](https://github.com/nugusamulatu67-ux/group-website)
+
+## Features
+
+- **Private member access** with registration-number login and secure session cookies.
+- **Forced password changes** for seeded accounts and admin-reset passwords.
+- **Admin-managed team** with member creation, editing, removal, roles, GitHub, and Telegram profiles.
+- **Five academic years** with two semesters each.
+- **Subject workspaces** containing related materials and projects.
+- **Shared study library** for links, references, and note-only resources.
+- **Announcements** with categories, subject labels, pinning, editing, and deletion.
+- **Project board** with Planning, In progress, Review, and Completed columns.
+- **Project tracking** with leads, assigned teammates, deadlines, progress, and milestones.
+- **Workspace search** across subjects, materials, announcements, projects, and members.
+- **Responsive application shell** with desktop sidebar, mobile menu, and bottom navigation.
+- **Motion-aware interface** with staggered entrances, floating panels, hover feedback, and reduced-motion support.
+- **Role-based permissions** for administrators, project teams, and content authors.
+
+## Seeded academic data
+
+The seed script creates the following five members. Nugusa Mulatu is the group administrator.
+
+| Member | Registration number | Role |
+| --- | --- | --- |
+| Melkamu Endriyas | 1445/17 | Member |
+| Nugusa Mulatu | 1729/17 | Admin |
+| Selam Jima | 1948/17 | Member |
+| Sena Tesfaye | 1974/17 | Member |
+| Sifen Abi | 2001/17 | Member |
+
+It also creates six subjects for **Year 3, Semester 1**:
+
+| Code | Subject |
+| --- | --- |
+| WDP 301 | Web Design and Programming |
+| MAA 302 | Microprocessor and Assembly |
+| FSS 303 | Fundamental of Software Security |
+| ADB 304 | Advanced Database |
+| TAP 305 | Tools and Practices |
+| RE 306 | Requirement Engineering |
+
+Every seeded account receives the password configured in `SEED_PASSWORD` and must change it after the first login. Share that temporary password privately; do not commit it to Git.
+
+The seed operation is idempotent. Existing members, subjects, and the welcome announcement are not overwritten.
+
+## Tech stack
+
+- Next.js 16 App Router
+- React 19
+- TypeScript
+- Drizzle ORM and drizzle-kit
+- libSQL client with SQLite-compatible storage
+- Zod validation
+- Node.js cryptography with scrypt password hashes and HMAC-signed sessions
+- Local variable fonts from Fontsource
+- Lucide icons
+
+## Requirements
+
+- Node.js 20.9 or newer
+- npm
+- A Turso database for persistent production deployment
+
+## Local setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create your local environment file:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+3. Update `.env.local`:
+
+   ```env
+   DATABASE_URL=file:local.db
+   DATABASE_TOKEN=
+   SESSION_SECRET=replace-with-at-least-32-random-characters
+   SEED_PASSWORD=replace-with-a-strong-temporary-password
+   ```
+
+   `SESSION_SECRET` must contain at least 32 characters. `SEED_PASSWORD` must contain at least 8 characters; use a longer, unique password in practice.
+
+4. Create the database schema:
+
+   ```bash
+   npm run db:push
+   ```
+
+5. Seed the team, subjects, and welcome announcement:
+
+   ```bash
+   npm run db:seed
+   ```
+
+6. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+7. Open [http://localhost:3000](http://localhost:3000).
+
+Sign in with `1729/17` or `RU 1729/17` and the temporary password you configured.
+
+## Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | libSQL connection URL or `file:local.db` for local development |
+| `DATABASE_TOKEN` | Turso only | Authentication token for the Turso database |
+| `SESSION_SECRET` | Yes | Secret used to sign session cookies; minimum 32 characters |
+| `SEED_PASSWORD` | Seeding only | Shared temporary password for newly seeded members |
+
+Never commit `.env.local`, database files, tokens, or real passwords.
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Create an optimized production build |
+| `npm start` | Start the production server |
+| `npm run typecheck` | Run TypeScript without emitting files |
+| `npm run check` | Run type checking and a production build |
+| `npm run db:push` | Apply the Drizzle schema to the configured database |
+| `npm run db:seed` | Seed the initial members, subjects, and announcement |
+
+## Deploy to Vercel with Turso
+
+Vercel's filesystem is ephemeral, so `file:local.db` is suitable only for local development. Use Turso for shared, persistent production data.
+
+1. Create a Turso database and retrieve its libSQL URL and authentication token.
+2. Configure the same production database locally, or run the schema commands from a trusted machine:
+
+   ```env
+   DATABASE_URL=libsql://your-database.turso.io
+   DATABASE_TOKEN=your-turso-token
+   SESSION_SECRET=your-long-random-session-secret
+   SEED_PASSWORD=your-strong-temporary-password
+   ```
+
+3. Apply the schema and seed data:
+
+   ```bash
+   npm run db:push
+   npm run db:seed
+   ```
+
+4. Import this repository into Vercel.
+5. Add `DATABASE_URL`, `DATABASE_TOKEN`, `SESSION_SECRET`, and `SEED_PASSWORD` in the Vercel project settings.
+6. Deploy the project.
+
+Use a unique `SESSION_SECRET` for production. Rotate it if it is ever exposed; rotation invalidates existing sessions.
+
+## Permissions
+
+- **Administrators** can manage members, roles, subjects, and any material or announcement.
+- **Members** can share materials and announcements, and manage the items they authored.
+- **Project leads, assigned teammates, and administrators** can update projects and milestones.
+- Administrators cannot remove their own account or remove their own admin access.
+- The workspace always retains at least one administrator.
+- Member social profiles are managed by administrators; every member can change their own password.
+
+## Security
+
+- Passwords are salted and hashed with scrypt.
+- Sessions use HMAC-SHA256 signatures and HTTP-only, SameSite cookies.
+- Production cookies are secure.
+- Mutation endpoints enforce same-origin requests.
+- Request bodies are parsed as JSON and validated with Zod.
+- Material URLs accept only HTTP or HTTPS.
+- Server errors return safe client-facing messages instead of internal details.
+- Role and ownership checks are enforced on the server, not only in the interface.
+
+## Project structure
+
+```text
+src/
+  app/
+    (app)/                 Authenticated application pages
+    api/                   Route handlers for authentication and resources
+    login/                 Sign-in experience
+    globals.css            Responsive design system and animations
+    layout.tsx             Root metadata, fonts, and global styles
+  components/
+    announcements/         Announcement forms and views
+    materials/             Material forms and library views
+    projects/              Project board, forms, details, and milestones
+    subjects/              Subject cards, forms, and management
+    team/                  Team directory and member management
+    ui/                    Shared brand, avatar, modal, and empty-state UI
+    AppShell.tsx           Desktop and mobile application navigation
+    LoginForm.tsx          Authentication form
+    ProfileForms.tsx       Password and social-profile forms
+  db/
+    index.ts               libSQL/Drizzle connection
+    schema.ts              Database tables and relationships
+  lib/
+    api.ts                 API errors, validation helpers, and authorization
+    auth.ts                Password authentication and signed sessions
+    format.ts              Formatting and status helpers
+    password.ts            scrypt password hashing and verification
+    projects.ts            Project queries and permission helpers
+    types.ts               Shared application types
+    validation.ts          Zod schemas and social URL normalization
+scripts/
+  seed.ts                  Idempotent academic seed data
+drizzle.config.ts         Drizzle database configuration
+.env.example              Environment variable template
+```
+
+## Validation
+
+Before deploying, run:
+
+```bash
+npm run check
+npm audit --omit=dev
+```
+
+For a dependency security check that includes development tools, run `npm audit`.
+
+## Troubleshooting
+
+- **`SESSION_SECRET must be at least 32 characters`**: replace the placeholder with a long random value.
+- **`Set SEED_PASSWORD before seeding`**: add a temporary password of at least 8 characters to `.env.local`.
+- **Login fails after changing `SESSION_SECRET`**: existing sessions are invalidated; sign in again.
+- **Seed does not reset an existing password**: the seed script intentionally does not overwrite existing members. Use the admin member editor to set a new temporary password.
+- **Production data disappears**: confirm `DATABASE_URL` points to Turso rather than `file:local.db`.

@@ -1,0 +1,127 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  Bell, BookOpen, FolderKanban, GraduationCap, Home, LayoutDashboard, LogOut,
+  Megaphone, Menu, Search, Settings2, Users, X,
+} from "lucide-react";
+import { Avatar } from "./ui/Avatar";
+import { Brand } from "./ui/Brand";
+import type { MemberSummary } from "@/lib/types";
+
+const navigation = [
+  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/subjects", label: "Subjects", icon: BookOpen },
+  { href: "/materials", label: "Materials", icon: GraduationCap },
+  { href: "/announcements", label: "Announcements", icon: Megaphone },
+  { href: "/projects", label: "Projects", icon: FolderKanban },
+];
+
+const titles: Record<string, string> = {
+  dashboard: "Overview",
+  subjects: "Subjects",
+  materials: "Study materials",
+  announcements: "Announcements",
+  projects: "Projects",
+  team: "Our team",
+  profile: "My profile",
+  search: "Search",
+};
+
+export function AppShell({ member, announcementCount, subjectCount, children }: { member: MemberSummary; announcementCount: number; subjectCount: number; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const segment = pathname.split("/")[1] ?? "dashboard";
+
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
+      if ((event.key === "/" && !isTyping) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
+        event.preventDefault();
+        if (window.innerWidth < 760) router.push("/search");
+        else searchRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [router]);
+
+  async function logout() {
+    setLoggingOut(true);
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/login");
+    router.refresh();
+  }
+
+  return (
+    <div className="app-shell">
+      {menuOpen && <button className="sidebar-overlay" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
+      <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
+        <Link href="/dashboard" className="brand"><Brand /></Link>
+        <button className="icon-button sidebar-close" style={{ position: "absolute", right: 12, top: 15 }} onClick={() => setMenuOpen(false)} aria-label="Close menu"><X /></button>
+        <nav className="sidebar-nav" aria-label="Main navigation">
+          <span className="nav-label">Workspace</span>
+          {navigation.map(({ href, label, icon: Icon }) => {
+            const active = segment === href.slice(1);
+            return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`nav-link ${active ? "active" : ""}`}><Icon />{label}{href === "/announcements" && announcementCount > 0 && <span className="nav-count">{announcementCount}</span>}</Link>;
+          })}
+          <span className="nav-label" style={{ marginTop: 16 }}>Our group</span>
+          <Link href="/team" aria-current={segment === "team" ? "page" : undefined} className={`nav-link ${segment === "team" ? "active" : ""}`}><Users />Team members</Link>
+          <Link href="/profile" aria-current={segment === "profile" ? "page" : undefined} className={`nav-link ${segment === "profile" ? "active" : ""}`}><Settings2 />My profile</Link>
+        </nav>
+        <div className="sidebar-spacer" />
+        <div className="semester-card">
+          <div className="semester-card-top"><span>Current semester</span><GraduationCap size={15} /></div>
+          <h3>3rd year · Semester 1</h3>
+          <p>{subjectCount} {subjectCount === 1 ? "subject" : "subjects"}. One shared goal.</p>
+          <div className="semester-dots"><span /><span /><span /><span /><span /><span /></div>
+        </div>
+        <div className="sidebar-user">
+          <Avatar name={member.fullName} size="md" />
+          <Link href="/profile" className="sidebar-user-info"><strong>{member.fullName}</strong><span>{member.role === "admin" ? "Group admin" : "Team member"}</span></Link>
+          <button className="icon-button" onClick={logout} disabled={loggingOut} aria-label="Sign out" title="Sign out"><LogOut /></button>
+        </div>
+      </aside>
+
+      <main className="app-main">
+        <header className="topbar">
+          <div className="topbar-heading">
+            <button className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Menu /></button>
+            <div><div className="topbar-kicker">Campus Collective</div><h1>{titles[segment] ?? "Workspace"}</h1></div>
+          </div>
+          <div className="topbar-actions">
+            <Link href="/search" className="icon-button mobile-search-link" aria-label="Search workspace"><Search /></Link>
+            <form className="topbar-search" action="/search" role="search">
+              <Search />
+              <input ref={searchRef} name="q" type="search" placeholder="Search anything..." aria-label="Search workspace" />
+              <kbd>⌘ K</kbd>
+            </form>
+            <Link href="/announcements" className="icon-button notification-button" aria-label="Announcements"><Bell />{announcementCount > 0 && <span className="notification-dot" />}</Link>
+            <Link href="/profile" className="topbar-avatar"><Avatar name={member.fullName} size="md" /></Link>
+          </div>
+        </header>
+        <div className="page-content">{children}</div>
+      </main>
+
+      <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+        {[
+          { href: "/dashboard", label: "Home", icon: Home },
+          { href: "/subjects", label: "Subjects", icon: BookOpen },
+          { href: "/announcements", label: "Updates", icon: Megaphone },
+          { href: "/projects", label: "Projects", icon: FolderKanban },
+          { href: "/team", label: "Team", icon: Users },
+        ].map(({ href, label, icon: Icon }) => {
+          const active = segment === href.slice(1);
+          return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={active ? "active" : ""}><Icon />{label}</Link>;
+        })}
+      </nav>
+    </div>
+  );
+}

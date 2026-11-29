@@ -9,8 +9,8 @@ const globalForDb = globalThis as unknown as {
 };
 
 const client = globalForDb.campusClient ?? createClient({
-  url: process.env.DATABASE_URL ?? "file:local.db",
-  authToken: process.env.DATABASE_TOKEN,
+  url: process.env.TURSO_DATABASE_URL ?? process.env.DATABASE_URL ?? "file:local.db",
+  authToken: process.env.TURSO_AUTH_TOKEN ?? process.env.DATABASE_TOKEN,
 });
 
 export const db = globalForDb.campusDb ?? drizzle(client, { schema });

@@ -123,6 +123,8 @@ Sign in with `1729/17` or `RU 1729/17` and the temporary password you configured
 | `SESSION_SECRET` | Yes | Secret used to sign session cookies; minimum 32 characters |
 | `SEED_PASSWORD` | Seeding only | Shared temporary password for newly seeded members |
 
+The Vercel Turso Marketplace integration supplies `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`; the application and Drizzle configuration accept those names automatically.
+
 Never commit `.env.local`, database files, tokens, or real passwords.
 
 ## Scripts
@@ -141,7 +143,26 @@ Never commit `.env.local`, database files, tokens, or real passwords.
 
 Vercel's filesystem is ephemeral, so `file:local.db` is suitable only for local development. Use Turso for shared, persistent production data.
 
-1. Create a Turso database and retrieve its libSQL URL and authentication token.
+### Option A: Vercel Marketplace (recommended)
+
+1. Import `nugusamulatu67-ux/group-website` into Vercel as a Next.js project.
+2. Open the project's **Storage** tab, create a **Turso Cloud** libSQL database, and connect it to the project.
+3. Select the production and preview environments when connecting the database.
+4. The integration adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`; this project maps them automatically.
+5. Add a unique `SESSION_SECRET` of at least 32 characters and a strong `SEED_PASSWORD` of at least 8 characters in **Settings → Environment Variables**.
+6. Link the repository and initialize the production database:
+
+   ```bash
+   npx vercel link
+   npx vercel env run --environment=production -- npm run db:push
+   npx vercel env run --environment=production -- npm run db:seed
+   ```
+
+7. Deploy from the Vercel dashboard or push to `main` when Git auto-deployments are enabled.
+
+### Option B: Manual Turso credentials
+
+1. Create a libSQL database in Turso Cloud and retrieve its URL and authentication token.
 2. Configure the same production database locally, or run the schema commands from a trusted machine:
 
    ```env
@@ -158,9 +179,7 @@ Vercel's filesystem is ephemeral, so `file:local.db` is suitable only for local 
    npm run db:seed
    ```
 
-4. Import this repository into Vercel.
-5. Add `DATABASE_URL`, `DATABASE_TOKEN`, `SESSION_SECRET`, and `SEED_PASSWORD` in the Vercel project settings.
-6. Deploy the project.
+4. Add `DATABASE_URL`, `DATABASE_TOKEN`, `SESSION_SECRET`, and `SEED_PASSWORD` in the Vercel project settings, then deploy.
 
 Use a unique `SESSION_SECRET` for production. Rotate it if it is ever exposed; rotation invalidates existing sessions.
 

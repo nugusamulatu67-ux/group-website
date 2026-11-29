@@ -6,14 +6,14 @@ import { drizzle } from "drizzle-orm/libsql";
 import { hashPassword } from "../src/lib/password";
 import * as schema from "../src/db/schema";
 
-config({ path: ".env.local" });
+if (!process.env.TURSO_DATABASE_URL) config({ path: ".env.local" });
 
 const password = process.env.SEED_PASSWORD;
 if (!password || password.length < 8) throw new Error("Set SEED_PASSWORD to at least 8 characters before seeding.");
 
 const db = drizzle(createClient({
-  url: process.env.DATABASE_URL ?? "file:local.db",
-  authToken: process.env.DATABASE_TOKEN,
+  url: process.env.TURSO_DATABASE_URL ?? process.env.DATABASE_URL ?? "file:local.db",
+  authToken: process.env.TURSO_AUTH_TOKEN ?? process.env.DATABASE_TOKEN,
 }), { schema });
 
 const team = [

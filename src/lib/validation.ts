@@ -26,6 +26,8 @@ export const memberSchema = z.object({
   github: socialHandle.optional().or(z.literal("")),
   telegram: socialHandle.optional().or(z.literal("")),
   role: z.enum(["admin", "member"]).optional(),
+  accessLevel: z.enum(["full", "restricted"]).optional(),
+  allowedSubjectIds: z.array(z.string().trim().min(1).max(80)).max(100).optional(),
   password: z.string().min(8, "Use at least 8 characters for the temporary password.").max(128).optional(),
 });
 

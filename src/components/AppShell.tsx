@@ -10,6 +10,7 @@ import {
 import { Avatar } from "./ui/Avatar";
 import { Brand } from "./ui/Brand";
 import type { MemberSummary } from "@/lib/types";
+import { isRestrictedMember } from "@/lib/permissions";
 
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -37,6 +38,7 @@ export function AppShell({ member, announcementCount, subjectCount, children }: 
   const [loggingOut, setLoggingOut] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const segment = pathname.split("/")[1] ?? "dashboard";
+  const restricted = isRestrictedMember(member);
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
   useEffect(() => {
@@ -73,19 +75,19 @@ export function AppShell({ member, announcementCount, subjectCount, children }: 
             return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`nav-link ${active ? "active" : ""}`}><Icon />{label}{href === "/announcements" && announcementCount > 0 && <span className="nav-count">{announcementCount}</span>}</Link>;
           })}
           <span className="nav-label" style={{ marginTop: 16 }}>Our group</span>
-          <Link href="/team" aria-current={segment === "team" ? "page" : undefined} className={`nav-link ${segment === "team" ? "active" : ""}`}><Users />Team members</Link>
+          {!restricted && <Link href="/team" aria-current={segment === "team" ? "page" : undefined} className={`nav-link ${segment === "team" ? "active" : ""}`}><Users />Team members</Link>}
           <Link href="/profile" aria-current={segment === "profile" ? "page" : undefined} className={`nav-link ${segment === "profile" ? "active" : ""}`}><Settings2 />My profile</Link>
         </nav>
         <div className="sidebar-spacer" />
         <div className="semester-card">
-          <div className="semester-card-top"><span>Current semester</span><GraduationCap size={15} /></div>
-          <h3>3rd year · Semester 1</h3>
-          <p>{subjectCount} {subjectCount === 1 ? "subject" : "subjects"}. One shared goal.</p>
-          <div className="semester-dots"><span /><span /><span /><span /><span /><span /></div>
+          <div className="semester-card-top"><span>{restricted ? "Your access" : "Current semester"}</span><GraduationCap size={15} /></div>
+          <h3>{restricted ? "Selected subjects" : "3rd year · Semester 1"}</h3>
+          <p>{subjectCount} {subjectCount === 1 ? "subject" : "subjects"}. {restricted ? "Read-only workspace." : "One shared goal."}</p>
+          <div className="semester-dots">{Array.from({ length: Math.min(6, Math.max(1, subjectCount)) }, (_, index) => <span key={index} />)}</div>
         </div>
         <div className="sidebar-user">
           <Avatar name={member.fullName} size="md" />
-          <Link href="/profile" className="sidebar-user-info"><strong>{member.fullName}</strong><span>{member.role === "admin" ? "Group admin" : "Team member"}</span></Link>
+          <Link href="/profile" className="sidebar-user-info"><strong>{member.fullName}</strong><span>{member.role === "admin" ? "Group admin" : restricted ? "Restricted access" : "Team member"}</span></Link>
           <button className="icon-button" onClick={logout} disabled={loggingOut} aria-label="Sign out" title="Sign out"><LogOut /></button>
         </div>
       </aside>
@@ -100,7 +102,7 @@ export function AppShell({ member, announcementCount, subjectCount, children }: 
             <Link href="/search" className="icon-button mobile-search-link" aria-label="Search workspace"><Search /></Link>
             <form className="topbar-search" action="/search" role="search">
               <Search />
-              <input ref={searchRef} name="q" type="search" placeholder="Search anything..." aria-label="Search workspace" />
+              <input ref={searchRef} name="q" type="search" placeholder={restricted ? "Search your subjects..." : "Search anything..."} aria-label="Search workspace" />
               <kbd>⌘ K</kbd>
             </form>
             <Link href="/announcements" className="icon-button notification-button" aria-label="Announcements"><Bell />{announcementCount > 0 && <span className="notification-dot" />}</Link>
@@ -116,7 +118,7 @@ export function AppShell({ member, announcementCount, subjectCount, children }: 
           { href: "/subjects", label: "Subjects", icon: BookOpen },
           { href: "/announcements", label: "Updates", icon: Megaphone },
           { href: "/projects", label: "Projects", icon: FolderKanban },
-          { href: "/team", label: "Team", icon: Users },
+          ...(restricted ? [{ href: "/profile", label: "Profile", icon: Settings2 }] : [{ href: "/team", label: "Team", icon: Users }]),
         ].map(({ href, label, icon: Icon }) => {
           const active = segment === href.slice(1);
           return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={active ? "active" : ""}><Icon />{label}</Link>;

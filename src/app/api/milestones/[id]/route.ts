@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { milestones } from "@/db/schema";
 import { errorResponse, handleMutation, readJson } from "@/lib/api";
+import { assertCanWriteWorkspace } from "@/lib/access";
 import { canManageProject } from "@/lib/projects";
 import { z } from "zod";
 
@@ -15,6 +16,7 @@ const updateSchema = z.object({
 
 async function milestoneAccess(request: Request, id: string) {
   const member = await handleMutation(request);
+  assertCanWriteWorkspace(member);
   const [milestone] = await db.select().from(milestones).where(eq(milestones.id, id)).limit(1);
   if (!milestone) return { error: NextResponse.json({ error: "Milestone not found." }, { status: 404 }) };
   if (!await canManageProject(member, milestone.projectId)) return { error: NextResponse.json({ error: "You cannot update this project." }, { status: 403 }) };

@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { and, eq, ne } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { members } from "@/db/schema";
+import { memberAllowedSubjects, members } from "@/db/schema";
 import { ClientError, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { validateAllowedSubjectIds } from "@/lib/access";
 import { normalizeRegistration } from "@/lib/format";
 import { hashPassword } from "@/lib/password";
 import { memberSchema, socialUrl } from "@/lib/validation";
@@ -24,14 +25,28 @@ export async function PATCH(request: Request, context: Context) {
     }
     if (id === admin.id && data.role === "member") throw new ClientError("You cannot remove your own admin access.");
     const registrationNumber = normalizeRegistration(data.registrationNumber);
-    await db.update(members).set({
-      fullName: data.fullName,
-      registrationNumber,
-      role: data.role ?? existing.role,
-      github: socialUrl(data.github ?? "", "github"),
-      telegram: socialUrl(data.telegram ?? "", "telegram"),
-      ...(data.password ? { passwordHash: hashPassword(data.password), mustChangePassword: true } : {}),
-    }).where(eq(members.id, id));
+    const role = data.role ?? existing.role;
+    const accessLevel = role === "admin" ? "full" : data.accessLevel ?? existing.accessLevel;
+    const allowedSubjectIds = accessLevel === "restricted"
+      ? data.allowedSubjectIds
+        ? await validateAllowedSubjectIds(data.allowedSubjectIds)
+        : (await db.select({ subjectId: memberAllowedSubjects.subjectId }).from(memberAllowedSubjects).where(eq(memberAllowedSubjects.memberId, id))).map((grant) => grant.subjectId)
+      : [];
+    await db.transaction(async (tx) => {
+      await tx.update(members).set({
+        fullName: data.fullName,
+        registrationNumber,
+        role,
+        accessLevel,
+        github: socialUrl(data.github ?? "", "github"),
+        telegram: socialUrl(data.telegram ?? "", "telegram"),
+        ...(data.password ? { passwordHash: hashPassword(data.password), mustChangePassword: true } : {}),
+      }).where(eq(members.id, id));
+      await tx.delete(memberAllowedSubjects).where(eq(memberAllowedSubjects.memberId, id));
+      if (allowedSubjectIds.length) {
+        await tx.insert(memberAllowedSubjects).values(allowedSubjectIds.map((subjectId) => ({ memberId: id, subjectId })));
+      }
+    });
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) {

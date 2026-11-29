@@ -6,6 +6,7 @@ export const members = sqliteTable("members", {
   registrationNumber: text("registration_number").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: ["admin", "member"] }).notNull().default("member"),
+  accessLevel: text("access_level", { enum: ["full", "restricted"] }).notNull().default("full"),
   github: text("github"),
   telegram: text("telegram"),
   mustChangePassword: integer("must_change_password", { mode: "boolean" }).notNull().default(true),
@@ -24,6 +25,11 @@ export const subjects = sqliteTable("subjects", {
 }, (table) => [
   uniqueIndex("subjects_year_semester_code_idx").on(table.year, table.semester, table.code),
 ]);
+
+export const memberAllowedSubjects = sqliteTable("member_allowed_subjects", {
+  memberId: text("member_id").notNull().references(() => members.id, { onDelete: "cascade" }),
+  subjectId: text("subject_id").notNull().references(() => subjects.id, { onDelete: "cascade" }),
+}, (table) => [primaryKey({ columns: [table.memberId, table.subjectId] })]);
 
 export const materials = sqliteTable("materials", {
   id: text("id").primaryKey(),

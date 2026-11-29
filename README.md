@@ -21,6 +21,7 @@ Repository: [nugusamulatu67-ux/group-website](https://github.com/nugusamulatu67-
 - **Responsive application shell** with desktop sidebar, mobile menu, and bottom navigation.
 - **Motion-aware interface** with staggered entrances, floating panels, hover feedback, and reduced-motion support.
 - **Role-based permissions** for administrators, project teams, and content authors.
+- **Restricted member access** for temporary teammates, limited to admin-selected subjects with a read-only workspace.
 
 ## Seeded academic data
 
@@ -158,6 +159,8 @@ Vercel's filesystem is ephemeral, so `file:local.db` is suitable only for local 
    npx vercel env run --environment=production -- npm run db:seed
    ```
 
+   For an existing production database, run `db:push` before deploying code that uses the restricted-access fields. The access migration is additive: existing members receive `full` access, and their current workspace behavior is preserved.
+
 7. Deploy from the Vercel dashboard or push to `main` when Git auto-deployments are enabled.
 
 ### Option B: Manual Turso credentials
@@ -186,11 +189,18 @@ Use a unique `SESSION_SECRET` for production. Rotate it if it is ever exposed; r
 ## Permissions
 
 - **Administrators** can manage members, roles, subjects, and any material or announcement.
+- **Full members** retain access to the whole workspace, including general announcements and unassigned content.
+- **Restricted members** are intended for temporary teammates. They have read-only access to only the subjects an administrator selects for them. They cannot see general/unassigned content, the team directory, member search, workspace-wide counts, or content outside their grants.
+- Restricted access is enforced on the server for pages, search results, metadata, and direct API requests. Grant changes and revocations take effect on the member's next request, including existing sessions.
 - **Members** can share materials and announcements, and manage the items they authored.
 - **Project leads, assigned teammates, and administrators** can update projects and milestones.
 - Administrators cannot remove their own account or remove their own admin access.
 - The workspace always retains at least one administrator.
 - Member social profiles are managed by administrators; every member can change their own password.
+
+### Managing temporary access
+
+In **Team members**, add or edit a member and choose **Restricted access** under **Workspace access**. Select one or more allowed subjects; leaving every subject unchecked gives the account no workspace content access. Restricted accounts cannot create, edit, or delete materials, announcements, projects, or milestones. Change the member back to **Full access** or remove the account when the temporary assignment ends.
 
 ## Security
 
@@ -227,10 +237,12 @@ src/
     index.ts               libSQL/Drizzle connection
     schema.ts              Database tables and relationships
   lib/
+    access.ts               Server-side subject visibility and access validation
     api.ts                 API errors, validation helpers, and authorization
     auth.ts                Password authentication and signed sessions
     format.ts              Formatting and status helpers
     password.ts            scrypt password hashing and verification
+    permissions.ts         Shared full/restricted access predicates
     projects.ts            Project queries and permission helpers
     types.ts               Shared application types
     validation.ts          Zod schemas and social URL normalization

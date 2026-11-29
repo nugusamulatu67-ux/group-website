@@ -7,8 +7,10 @@ import { Avatar } from "@/components/ui/Avatar";
 import { MilestonePanel } from "@/components/projects/MilestonePanel";
 import { ProjectDetailActions } from "@/components/projects/ProjectDetailActions";
 import { db } from "@/db";
-import { milestones, subjects } from "@/db/schema";
+import { milestones } from "@/db/schema";
 import { requireMember } from "@/lib/auth";
+import { getVisibleSubjects } from "@/lib/access";
+import { isRestrictedMember } from "@/lib/permissions";
 import { formatDate, formatRegistration, projectStatuses } from "@/lib/format";
 import { canManageProject, getAllMembers, getProjectById } from "@/lib/projects";
 import type { MemberSummary, ProjectSummary } from "@/lib/types";
@@ -16,23 +18,25 @@ import type { MemberSummary, ProjectSummary } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const member = await requireMember();
   const { id } = await params;
-  const project = await getProjectById(id);
+  const project = await getProjectById(member, id);
   return { title: project?.title ?? "Project" };
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const member = await requireMember();
+  const restricted = isRestrictedMember(member);
   const { id } = await params;
-  const project = await getProjectById(id);
+  const project = await getProjectById(member, id);
   if (!project) notFound();
   const [projectMilestones, allSubjects, members] = await Promise.all([
     db.select().from(milestones).where(eq(milestones.projectId, id)).orderBy(asc(milestones.completed), asc(milestones.createdAt)),
-    db.select().from(subjects).orderBy(subjects.year, subjects.semester, subjects.code),
-    getAllMembers(),
+    getVisibleSubjects(member),
+    restricted ? Promise.resolve([]) : getAllMembers(),
   ]);
-  const currentMember: MemberSummary = { id: member.id, fullName: member.fullName, registrationNumber: member.registrationNumber, role: member.role, github: member.github, telegram: member.telegram, mustChangePassword: member.mustChangePassword };
-  const canManage = await canManageProject(currentMember, id);
+  const currentMember: MemberSummary = { id: member.id, fullName: member.fullName, registrationNumber: member.registrationNumber, role: member.role, accessLevel: member.accessLevel, github: member.github, telegram: member.telegram, mustChangePassword: member.mustChangePassword };
+  const canManage = await canManageProject(member, id);
   const summary: ProjectSummary = { ...project, leadName: project.members.find((person) => person.id === project.leadId)?.fullName ?? null, members: project.members };
   const status = projectStatuses.find((item) => item.value === project.status)!;
   return (

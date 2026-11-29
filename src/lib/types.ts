@@ -1,11 +1,23 @@
+export type AccessLevel = "full" | "restricted";
+
+export type AccessContext = {
+  accessLevel: AccessLevel;
+  allowedSubjectIds: string[];
+};
+
 export type MemberSummary = {
   id: string;
   fullName: string;
   registrationNumber: string;
   role: "admin" | "member";
+  accessLevel: AccessLevel;
   github: string | null;
   telegram: string | null;
   mustChangePassword: boolean;
+};
+
+export type MemberAdminSummary = MemberSummary & {
+  allowedSubjectIds: string[];
 };
 
 export type SubjectSummary = {

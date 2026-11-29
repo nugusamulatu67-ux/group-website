@@ -19,7 +19,7 @@ export function SubjectManager({ subjects, year, semester, isAdmin }: { subjects
   }
 
   async function remove(subject: SubjectSummary) {
-    if (!window.confirm(`Remove ${subject.name}? Existing materials and projects will remain, but will no longer be linked to this subject.`)) return;
+    if (!window.confirm(`Remove ${subject.name}? Subjects with materials, announcements or projects must be cleared first.`)) return;
     setDeleting(subject.id);
     const response = await fetch(`/api/subjects/${subject.id}`, { method: "DELETE" });
     if (!response.ok) {

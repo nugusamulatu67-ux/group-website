@@ -4,7 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { members } from "@/db/schema";
+import { memberAllowedSubjects, members } from "@/db/schema";
+import type { AccessContext } from "./types";
 import { verifyPassword } from "./password";
 
 const COOKIE_NAME = "campus_session";
@@ -19,6 +20,8 @@ function sessionSecret() {
 function sign(value: string) {
   return createHmac("sha256", sessionSecret()).update(value).digest("base64url");
 }
+
+export type CurrentMember = typeof members.$inferSelect & AccessContext;
 
 export async function createSession(memberId: string) {
   const expires = Date.now() + SESSION_DAYS * 86_400_000;
@@ -46,7 +49,7 @@ export async function authenticate(identifier: string, password: string) {
   return member;
 }
 
-export async function getCurrentMember() {
+export async function getCurrentMember(): Promise<CurrentMember | null> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
   const [payload, signature] = token.split(".");
@@ -58,7 +61,11 @@ export async function getCurrentMember() {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString()) as { memberId?: string; expires?: number };
     if (!data.memberId || !data.expires || data.expires < Date.now()) return null;
     const [member] = await db.select().from(members).where(eq(members.id, data.memberId)).limit(1);
-    return member ?? null;
+    if (!member) return null;
+    const grants = member.role !== "admin" && member.accessLevel === "restricted"
+      ? await db.select({ subjectId: memberAllowedSubjects.subjectId }).from(memberAllowedSubjects).where(eq(memberAllowedSubjects.memberId, member.id))
+      : [];
+    return { ...member, allowedSubjectIds: grants.map((grant) => grant.subjectId) };
   } catch {
     return null;
   }

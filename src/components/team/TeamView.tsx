@@ -7,12 +7,12 @@ import { Avatar } from "@/components/ui/Avatar";
 import { MemberForm } from "./MemberForm";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatRegistration } from "@/lib/format";
-import type { MemberSummary } from "@/lib/types";
+import type { MemberAdminSummary, MemberSummary, SubjectSummary } from "@/lib/types";
 
-export function TeamView({ members, currentMember, isAdmin }: { members: MemberSummary[]; currentMember: MemberSummary; isAdmin: boolean }) {
+export function TeamView({ members, currentMember, isAdmin, subjects }: { members: MemberAdminSummary[]; currentMember: MemberSummary; isAdmin: boolean; subjects: SubjectSummary[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<MemberSummary | null>(null);
+  const [editing, setEditing] = useState<MemberAdminSummary | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
 
   async function remove(member: MemberSummary) {
@@ -32,10 +32,10 @@ export function TeamView({ members, currentMember, isAdmin }: { members: MemberS
         {isAdmin && <div className="member-card-actions"><button className="icon-button" onClick={() => { setEditing(member); setOpen(true); }} aria-label={`Edit ${member.fullName}`}><Pencil /></button><button className="icon-button danger-icon" disabled={deleting === member.id || member.id === currentMember.id} onClick={() => remove(member)} aria-label={`Remove ${member.fullName}`} title={member.id === currentMember.id ? "You cannot remove yourself" : "Remove member"}><Trash2 /></button></div>}
         <Avatar name={member.fullName} size="lg" />
         <h3>{member.fullName}</h3><div className="member-registration">{formatRegistration(member.registrationNumber)}</div>
-        {member.role === "admin" ? <span className="badge badge-admin"><ShieldCheck />Group admin</span> : <span className="badge">Team member</span>}
+        {member.role === "admin" ? <span className="badge badge-admin"><ShieldCheck />Group admin</span> : member.accessLevel === "restricted" ? <span className="badge badge-orange">Restricted access</span> : <span className="badge">Full access</span>}
         <div className="social-links"><a className={`social-link ${member.github ? "" : "disabled"}`} href={member.github ?? undefined} target="_blank" rel="noreferrer" aria-label={`${member.fullName} on GitHub`}><GitFork /></a><a className={`social-link ${member.telegram ? "" : "disabled"}`} href={member.telegram ?? undefined} target="_blank" rel="noreferrer" aria-label={`${member.fullName} on Telegram`}><Send /></a></div>
       </article>)}</div> : <EmptyState icon={<Users />} title="No team members" description="Add your first team member to get started." />}
-      <MemberForm key={editing?.id ?? "new"} open={open} onClose={() => setOpen(false)} member={editing} currentMember={currentMember} />
+      <MemberForm key={editing?.id ?? "new"} open={open} onClose={() => setOpen(false)} member={editing} currentMember={currentMember} subjects={subjects} />
     </>
   );
 }

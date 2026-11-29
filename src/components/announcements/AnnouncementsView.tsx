@@ -7,12 +7,14 @@ import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AnnouncementForm, type AnnouncementItem } from "./AnnouncementForm";
 import { relativeDate } from "@/lib/format";
+import { canWriteWorkspace } from "@/lib/permissions";
 import type { MemberSummary, SubjectSummary } from "@/lib/types";
 
 export function AnnouncementsView({ items, subjects, member, startOpen }: { items: AnnouncementItem[]; subjects: SubjectSummary[]; member: MemberSummary; startOpen: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(startOpen);
   const [editing, setEditing] = useState<AnnouncementItem | null>(null);
+  const canWrite = canWriteWorkspace(member);
 
   async function remove(item: AnnouncementItem) {
     if (!window.confirm("Remove this announcement?")) return;
@@ -24,15 +26,15 @@ export function AnnouncementsView({ items, subjects, member, startOpen }: { item
   return (
     <>
       {items.length ? <div className="announcement-list">{items.map((item) => {
-        const canEdit = item.authorId === member.id || member.role === "admin";
+        const canEdit = canWrite && (item.authorId === member.id || member.role === "admin");
         return <article className={`card announcement-card ${item.pinned ? "pinned" : ""}`} key={item.id}>
           <div className="announcement-card-head">{item.pinned && <span className="badge badge-orange"><Pin />Pinned</span>}<span className={`badge ${item.category === "deadline" ? "badge-rose" : item.category === "reminder" ? "badge-blue" : ""}`}>{item.category === "deadline" ? <CalendarClock /> : <Megaphone />}{item.category === "general" ? "Group update" : item.category}</span>{item.subjectName && <span className="badge badge-green">{item.subjectName}</span>}</div>
           <h2>{item.title}</h2>
           <p className="announcement-body">{item.body}</p>
           <div className="announcement-card-foot"><Avatar name={item.authorName ?? "Former member"} size="sm" /><div><strong>{item.authorName ?? "Former member"}</strong><span>{relativeDate(item.createdAt)}</span></div>{canEdit && <div className="announcement-card-actions"><button className="icon-button" onClick={() => { setEditing(item); setOpen(true); }} aria-label="Edit announcement"><Pencil /></button><button className="icon-button danger-icon" onClick={() => remove(item)} aria-label="Remove announcement"><Trash2 /></button></div>}</div>
         </article>;
-      })}</div> : <EmptyState icon={<Megaphone />} title="No announcements yet" description="Share an update, deadline or reminder with your group. Pinned announcements stay at the top." action={<button className="btn btn-primary" onClick={() => { setEditing(null); setOpen(true); }}><Plus />Post an announcement</button>} />}
-      <AnnouncementForm key={editing?.id ?? "new"} open={open} onClose={() => setOpen(false)} subjects={subjects} announcement={editing} isAdmin={member.role === "admin"} />
+      })}</div> : <EmptyState icon={<Megaphone />} title="No announcements yet" description="Share an update, deadline or reminder with your group. Pinned announcements stay at the top." action={canWrite ? <button className="btn btn-primary" onClick={() => { setEditing(null); setOpen(true); }}><Plus />Post an announcement</button> : undefined} />}
+      {canWrite && <AnnouncementForm key={editing?.id ?? "new"} open={open} onClose={() => setOpen(false)} subjects={subjects} announcement={editing} isAdmin={member.role === "admin"} />}
     </>
   );
 }

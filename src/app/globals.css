@@ -439,6 +439,20 @@ body:has(.modal-overlay) { overflow: hidden; }
 .form-message.error { background: #fbecec; color: var(--danger); }
 .checkbox-field { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--ink); }
 .checkbox-field input { width: 16px; height: 16px; accent-color: var(--ink); }
+.access-control { margin-top: 22px; padding: 17px; border: 1px solid #d7dfcf; border-radius: 15px; background: #f5f7ef; }
+.access-control-heading { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 14px; }
+.access-control-heading > svg { flex: 0 0 auto; margin-top: 2px; color: var(--sage-deep); }
+.access-control-heading strong { display: block; font-size: 12px; margin-bottom: 4px; }
+.access-control-heading p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.access-subjects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 210px; overflow: auto; margin-bottom: 12px; padding-right: 3px; }
+.access-choice { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); cursor: pointer; transition: border-color .2s, background .2s; }
+.access-choice:hover { border-color: var(--sage-mid); background: white; }
+.access-choice input { width: 15px; height: 15px; flex: 0 0 auto; accent-color: var(--ink); }
+.access-choice span { display: flex; flex-direction: column; min-width: 0; flex: 1; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.access-choice strong { color: var(--ink); font-size: 10px; }
+.access-choice > svg { flex: 0 0 auto; color: #9aa69b; }
+.access-empty { margin: 0 0 12px; padding: 13px; border-radius: 10px; background: white; color: var(--muted); font-size: 10px; }
+@media (max-width: 560px) { .access-subjects { grid-template-columns: 1fr; } }
 
 .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(10, 25, 18, .55); backdrop-filter: blur(7px); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .18s ease; }
 .modal { width: 100%; max-width: 580px; max-height: calc(100vh - 48px); overflow: auto; background: var(--surface); border-radius: 25px; box-shadow: 0 35px 100px rgba(0,0,0,.28); animation: modalIn .32s cubic-bezier(.16,1,.3,1); }

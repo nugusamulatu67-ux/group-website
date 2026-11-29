@@ -7,6 +7,7 @@ import { CalendarDays, FolderKanban, Plus } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { ProjectForm } from "./ProjectForm";
 import { formatDate, projectStatuses, type ProjectStatus } from "@/lib/format";
+import { canWriteWorkspace } from "@/lib/permissions";
 import type { MemberSummary, ProjectSummary, SubjectSummary } from "@/lib/types";
 
 export function ProjectBoard({ projects, subjects, members, currentMember, startOpen, defaultSubjectId }: {
@@ -23,6 +24,7 @@ export function ProjectBoard({ projects, subjects, members, currentMember, start
   const [status, setStatus] = useState<ProjectStatus>("planning");
   const [subjectId, setSubjectId] = useState(defaultSubjectId ?? "");
   const visible = useMemo(() => subjectId ? projects.filter((project) => project.subjectId === subjectId) : projects, [projects, subjectId]);
+  const canWrite = canWriteWorkspace(currentMember);
 
   function create(nextStatus: ProjectStatus) {
     setEditing(null);
@@ -50,12 +52,12 @@ export function ProjectBoard({ projects, subjects, members, currentMember, start
                 </article>;
               })}
               {!columnProjects.length && <div style={{ color: "#8b968e", fontSize: 10, textAlign: "center", padding: "25px 8px" }}>No projects here yet</div>}
-              <button className="board-add" onClick={() => create(column.value)}><Plus />Add project</button>
+              {canWrite && <button className="board-add" onClick={() => create(column.value)}><Plus />Add project</button>}
             </div>
           </section>;
         })}
       </div>
-      <ProjectForm key={`${editing?.id ?? "new"}-${status}-${subjectId}`} open={open} onClose={() => setOpen(false)} subjects={subjects} members={members} currentMember={currentMember} project={editing} defaultSubjectId={subjectId} defaultStatus={status} />
+      {canWrite && <ProjectForm key={`${editing?.id ?? "new"}-${status}-${subjectId}`} open={open} onClose={() => setOpen(false)} subjects={subjects} members={members} currentMember={currentMember} project={editing} defaultSubjectId={subjectId} defaultStatus={status} />}
     </>
   );
 }

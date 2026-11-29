@@ -2,8 +2,10 @@ import { randomUUID } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { members } from "@/db/schema";
-import { ClientError, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { memberAllowedSubjects, members } from "@/db/schema";
+import { ClientError, apiMember, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { validateAllowedSubjectIds } from "@/lib/access";
+import { isRestrictedMember } from "@/lib/permissions";
 import { normalizeRegistration } from "@/lib/format";
 import { hashPassword } from "@/lib/password";
 import { memberSchema, socialUrl } from "@/lib/validation";
@@ -12,16 +14,24 @@ export const runtime = "nodejs";
 
 export async function GET() {
   try {
+    const member = await apiMember();
+    if (isRestrictedMember(member)) throw new ClientError("Restricted members cannot view the team directory.", 403);
     const rows = await db.select({
       id: members.id,
       fullName: members.fullName,
       registrationNumber: members.registrationNumber,
       role: members.role,
+      accessLevel: members.accessLevel,
       github: members.github,
       telegram: members.telegram,
       mustChangePassword: members.mustChangePassword,
     }).from(members).orderBy(desc(members.role), members.fullName);
-    return NextResponse.json(rows);
+    if (member.role !== "admin") return NextResponse.json(rows);
+    const grants = await db.select().from(memberAllowedSubjects);
+    return NextResponse.json(rows.map((row) => ({
+      ...row,
+      allowedSubjectIds: grants.filter((grant) => grant.memberId === row.id).map((grant) => grant.subjectId),
+    })));
   } catch (error) {
     return errorResponse(error, 500);
   }
@@ -32,18 +42,31 @@ export async function POST(request: Request) {
     await handleMutation(request, true);
     const data = await readJson(request, memberSchema);
     if (!data.password) throw new ClientError("Set a temporary password for the new member.");
+    const password = data.password;
     const registrationNumber = normalizeRegistration(data.registrationNumber);
-    const [created] = await db.insert(members).values({
-      id: randomUUID(),
-      fullName: data.fullName,
-      registrationNumber,
-      passwordHash: hashPassword(data.password),
-      role: data.role ?? "member",
-      github: socialUrl(data.github ?? "", "github"),
-      telegram: socialUrl(data.telegram ?? "", "telegram"),
-      mustChangePassword: true,
-      createdAt: new Date().toISOString(),
-    }).returning({ id: members.id, fullName: members.fullName });
+    const role = data.role ?? "member";
+    const accessLevel = role === "admin" ? "full" : data.accessLevel ?? "full";
+    const allowedSubjectIds = accessLevel === "restricted"
+      ? await validateAllowedSubjectIds(data.allowedSubjectIds ?? [])
+      : [];
+    const created = await db.transaction(async (tx) => {
+      const [row] = await tx.insert(members).values({
+        id: randomUUID(),
+        fullName: data.fullName,
+        registrationNumber,
+        passwordHash: hashPassword(password),
+        role,
+        accessLevel,
+        github: socialUrl(data.github ?? "", "github"),
+        telegram: socialUrl(data.telegram ?? "", "telegram"),
+        mustChangePassword: true,
+        createdAt: new Date().toISOString(),
+      }).returning({ id: members.id, fullName: members.fullName });
+      if (allowedSubjectIds.length) {
+        await tx.insert(memberAllowedSubjects).values(allowedSubjectIds.map((subjectId) => ({ memberId: row.id, subjectId })));
+      }
+      return row;
+    });
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) {

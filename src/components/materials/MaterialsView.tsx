@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MaterialForm } from "./MaterialForm";
 import { relativeDate } from "@/lib/format";
+import { canWriteWorkspace } from "@/lib/permissions";
 import type { MemberSummary, SubjectSummary } from "@/lib/types";
 
 export type MaterialItem = {
@@ -28,6 +29,7 @@ export function MaterialsView({ items, subjects, member, initialSubjectId, start
   const [subjectId, setSubjectId] = useState(initialSubjectId ?? "");
   const [deleting, setDeleting] = useState<string | null>(null);
   const visible = useMemo(() => subjectId ? items.filter((item) => item.subjectId === subjectId) : items, [items, subjectId]);
+  const canWrite = canWriteWorkspace(member);
 
   async function remove(id: string) {
     if (!window.confirm("Remove this material from the group?")) return;
@@ -49,9 +51,9 @@ export function MaterialsView({ items, subjects, member, initialSubjectId, start
         <div className="material-card-top"><span className={`file-icon ${material.url ? "" : "note"}`}>{material.url ? <FileText /> : <StickyNote />}</span>{material.subjectCode ? <span className="badge">{material.subjectCode}</span> : <span className="badge">General</span>}</div>
         <h3>{material.title}</h3>
         <p>{material.description || (material.url ? "A useful resource shared with the group." : "A study note shared with the group.")}</p>
-        <div className="material-card-footer"><Avatar name={material.authorName ?? "Former member"} size="sm" /><div className="material-author"><strong>{material.authorName ?? "Former member"}</strong><span>{relativeDate(material.createdAt)}</span></div>{material.url && <a href={material.url} target="_blank" rel="noreferrer" className="icon-button" aria-label={`Open ${material.title}`}><ArrowUpRight /></a>}{(material.authorId === member.id || member.role === "admin") && <button className="icon-button danger-icon" disabled={deleting === material.id} onClick={() => remove(material.id)} aria-label={`Remove ${material.title}`}>{deleting === material.id ? <LoaderCircle className="spin" /> : <Trash2 />}</button>}</div>
-      </article>)}</div> : <EmptyState icon={<BookOpen />} title={items.length ? "Nothing in this subject yet" : "Build your shared library"} description={items.length ? "Try another subject filter, or share the first resource here." : "Share lecture notes, useful articles, tutorials and reference links. Your whole group can benefit."} action={<button className="btn btn-primary" onClick={() => setOpen(true)}><Plus />Share a material</button>} />}
-      <MaterialForm key={initialSubjectId ?? "general"} open={open} onClose={() => setOpen(false)} subjects={subjects} defaultSubjectId={subjectId || initialSubjectId} />
+        <div className="material-card-footer"><Avatar name={material.authorName ?? "Former member"} size="sm" /><div className="material-author"><strong>{material.authorName ?? "Former member"}</strong><span>{relativeDate(material.createdAt)}</span></div>{material.url && <a href={material.url} target="_blank" rel="noreferrer" className="icon-button" aria-label={`Open ${material.title}`}><ArrowUpRight /></a>}{(material.authorId === member.id || member.role === "admin") && canWrite && <button className="icon-button danger-icon" disabled={deleting === material.id} onClick={() => remove(material.id)} aria-label={`Remove ${material.title}`}>{deleting === material.id ? <LoaderCircle className="spin" /> : <Trash2 />}</button>}</div>
+      </article>)}</div> : <EmptyState icon={<BookOpen />} title={items.length ? "Nothing in this subject yet" : "Build your shared library"} description={items.length ? "Try another subject filter, or share the first resource here." : "Share lecture notes, useful articles, tutorials and reference links. Your whole group can benefit."} action={canWrite ? <button className="btn btn-primary" onClick={() => setOpen(true)}><Plus />Share a material</button> : undefined} />}
+      {canWrite && <MaterialForm key={initialSubjectId ?? "general"} open={open} onClose={() => setOpen(false)} subjects={subjects} defaultSubjectId={subjectId || initialSubjectId} />}
     </>
   );
 }

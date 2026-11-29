@@ -3,12 +3,14 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { materials } from "@/db/schema";
 import { ClientError, errorResponse, handleMutation } from "@/lib/api";
+import { assertCanWriteWorkspace } from "@/lib/access";
 
 type Context = { params: Promise<{ id: string }> };
 
 export async function DELETE(request: Request, context: Context) {
   try {
     const member = await handleMutation(request);
+    assertCanWriteWorkspace(member);
     const { id } = await context.params;
     const [material] = await db.select().from(materials).where(eq(materials.id, id)).limit(1);
     if (!material) return NextResponse.json({ error: "Material not found." }, { status: 404 });

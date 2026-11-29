@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "./ui/Avatar";
 import { Brand } from "./ui/Brand";
+import { ThemeToggle } from "./ThemeToggle";
 import type { MemberSummary } from "@/lib/types";
 import { isRestrictedMember } from "@/lib/permissions";
 
@@ -86,9 +87,9 @@ export function AppShell({ member, announcementCount, subjectCount, children }: 
           <div className="semester-dots">{Array.from({ length: Math.min(6, Math.max(1, subjectCount)) }, (_, index) => <span key={index} />)}</div>
         </div>
         <div className="sidebar-user">
-          <Avatar name={member.fullName} size="md" />
+          <Avatar name={member.fullName} src={member.avatarUrl} size="md" />
           <Link href="/profile" className="sidebar-user-info"><strong>{member.fullName}</strong><span>{member.role === "admin" ? "Group admin" : restricted ? "Restricted access" : "Team member"}</span></Link>
-          <button className="icon-button" onClick={logout} disabled={loggingOut} aria-label="Sign out" title="Sign out"><LogOut /></button>
+          <button className="sidebar-logout" onClick={logout} disabled={loggingOut} aria-label="Log out" title="Log out"><LogOut /><span>{loggingOut ? "Signing out..." : "Log out"}</span></button>
         </div>
       </aside>
 
@@ -99,6 +100,7 @@ export function AppShell({ member, announcementCount, subjectCount, children }: 
             <div><div className="topbar-kicker">Campus Collective</div><h1>{titles[segment] ?? "Workspace"}</h1></div>
           </div>
           <div className="topbar-actions">
+            <ThemeToggle />
             <Link href="/search" className="icon-button mobile-search-link" aria-label="Search workspace"><Search /></Link>
             <form className="topbar-search" action="/search" role="search">
               <Search />
@@ -106,7 +108,7 @@ export function AppShell({ member, announcementCount, subjectCount, children }: 
               <kbd>⌘ K</kbd>
             </form>
             <Link href="/announcements" className="icon-button notification-button" aria-label="Announcements"><Bell />{announcementCount > 0 && <span className="notification-dot" />}</Link>
-            <Link href="/profile" className="topbar-avatar"><Avatar name={member.fullName} size="md" /></Link>
+            <Link href="/profile" className="topbar-avatar"><Avatar name={member.fullName} src={member.avatarUrl} size="md" /></Link>
           </div>
         </header>
         <div className="page-content">{children}</div>

@@ -4,10 +4,11 @@ import { db } from "@/db";
 import { members, projectMembers, projects, subjects } from "@/db/schema";
 import { ClientError } from "./api";
 import { visibleSubjectCondition, type AccessViewer } from "./access";
+import { memberAvatarUrl } from "./avatars";
 import type { MemberSummary, ProjectSummary } from "./types";
 
 export async function getAllMembers(): Promise<MemberSummary[]> {
-  return db.select({
+  const rows = await db.select({
     id: members.id,
     fullName: members.fullName,
     registrationNumber: members.registrationNumber,
@@ -15,8 +16,10 @@ export async function getAllMembers(): Promise<MemberSummary[]> {
     accessLevel: members.accessLevel,
     github: members.github,
     telegram: members.telegram,
+    avatarUpdatedAt: members.avatarUpdatedAt,
     mustChangePassword: members.mustChangePassword,
   }).from(members).orderBy(members.fullName);
+  return rows.map(({ avatarUpdatedAt, ...member }) => ({ ...member, avatarUrl: memberAvatarUrl({ id: member.id, avatarUpdatedAt }) }));
 }
 
 export async function getProjectSummaries(viewer: AccessViewer): Promise<ProjectSummary[]> {
@@ -34,14 +37,14 @@ export async function getProjectSummaries(viewer: AccessViewer): Promise<Project
   }).from(projects).leftJoin(subjects, eq(projects.subjectId, subjects.id)).where(visibleSubjectCondition(viewer, projects.subjectId)).orderBy(desc(projects.updatedAt));
 
   return Promise.all(rows.map(async (project) => {
-    const team = await db.select({ id: members.id, fullName: members.fullName })
+    const team = await db.select({ id: members.id, fullName: members.fullName, avatarUpdatedAt: members.avatarUpdatedAt })
       .from(projectMembers).innerJoin(members, eq(projectMembers.memberId, members.id))
       .where(eq(projectMembers.projectId, project.id));
-    const [lead] = team.length ? team.filter((member) => member.id === project.leadId) : await db.select({ id: members.id, fullName: members.fullName }).from(members).where(eq(members.id, project.leadId!)).limit(1);
+    const [lead] = team.length ? team.filter((member) => member.id === project.leadId) : await db.select({ id: members.id, fullName: members.fullName, avatarUpdatedAt: members.avatarUpdatedAt }).from(members).where(eq(members.id, project.leadId!)).limit(1);
     return {
       ...project,
       leadName: lead?.fullName ?? null,
-      members: team,
+      members: team.map((member) => ({ ...member, avatarUrl: memberAvatarUrl(member) })),
     };
   }));
 }
@@ -62,10 +65,10 @@ export async function getProjectById(viewer: AccessViewer, id: string) {
     updatedAt: projects.updatedAt,
   }).from(projects).leftJoin(subjects, eq(projects.subjectId, subjects.id)).where(and(eq(projects.id, id), visibleSubjectCondition(viewer, projects.subjectId))).limit(1);
   if (!project) return null;
-  const team = await db.select({ id: members.id, fullName: members.fullName, registrationNumber: members.registrationNumber })
+  const team = await db.select({ id: members.id, fullName: members.fullName, registrationNumber: members.registrationNumber, avatarUpdatedAt: members.avatarUpdatedAt })
     .from(projectMembers).innerJoin(members, eq(projectMembers.memberId, members.id))
     .where(eq(projectMembers.projectId, id));
-  return { ...project, members: team };
+  return { ...project, members: team.map((member) => ({ ...member, avatarUrl: memberAvatarUrl(member) })) };
 }
 
 export async function validateProjectMemberIds(memberIds: string[]) {

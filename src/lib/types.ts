@@ -13,6 +13,7 @@ export type MemberSummary = {
   accessLevel: AccessLevel;
   github: string | null;
   telegram: string | null;
+  avatarUrl: string | null;
   mustChangePassword: boolean;
 };
 
@@ -42,5 +43,5 @@ export type ProjectSummary = {
   status: "planning" | "in_progress" | "review" | "completed";
   progress: number;
   dueDate: string | null;
-  members: { id: string; fullName: string }[];
+  members: { id: string; fullName: string; avatarUrl: string | null }[];
 };

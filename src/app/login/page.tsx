@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
-import { BookOpen, FolderKanban, Megaphone, Sparkles } from "lucide-react";
+import { BookOpen, FolderKanban, GitFork, Megaphone, Send, Sparkles } from "lucide-react";
 import { Brand } from "@/components/ui/Brand";
 import { LoginForm } from "@/components/LoginForm";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { getCurrentMember } from "@/lib/auth";
+import { developerPortrait } from "@/lib/permanent-members";
 
 export const metadata: Metadata = { title: "Sign in" };
 export const dynamic = "force-dynamic";
@@ -24,27 +27,26 @@ export default async function LoginPage() {
             <span className="login-feature"><FolderKanban />Project tracking</span>
           </div>
         </div>
-        <div className="login-preview" aria-hidden="true">
-          <div className="login-preview-window">
-            <div className="login-preview-top"><span /><span /><span /></div>
-            <div className="login-preview-row">
-              <div className="login-preview-block lime"><strong>03</strong><div className="login-preview-line" /><div className="login-preview-line short" /></div>
-              <div className="login-preview-block orange"><strong>6</strong><div className="login-preview-line" /><div className="login-preview-line short" /></div>
-            </div>
-            <div className="login-preview-row" style={{ marginTop: 9 }}>
-              <div className="login-preview-block"><div className="login-preview-line" /><div className="login-preview-line short" /></div>
-              <div className="login-preview-block"><div className="login-preview-line" /><div className="login-preview-line short" /></div>
+        <div className="login-developer">
+          <Image src={developerPortrait} alt="Nugusa Mulatu" width={104} height={104} className="developer-portrait" priority />
+          <div className="developer-copy">
+            <span className="developer-label">Developed by</span>
+            <h2>Nugusa Mulatu</h2>
+            <div className="developer-links">
+              <a href="https://github.com/nugusamulatu67-ux" target="_blank" rel="noreferrer"><GitFork />GitHub</a>
+              <a href="https://t.me/nugusamulatu" target="_blank" rel="noreferrer"><Send />@nugusamulatu</a>
             </div>
           </div>
         </div>
         <div className="login-orb" /><div className="login-shape" />
-        <div className="login-story-foot">ONE GROUP. FIVE YEARS. EVERY ASSIGNMENT.</div>
+        <div className="login-story-foot">3RD SOFTWARE ENGINEERING STUDENTS GROUP-4 SECTION-2 GROUP HUB</div>
       </section>
       <section className="login-form-side">
+        <div className="login-theme"><ThemeToggle /></div>
         <div className="login-form-wrap">
           <span className="eyebrow"><Sparkles size={12} />Welcome back</span>
           <h2>Good to see you.</h2>
-          <p>Sign in to catch up with your group and pick up exactly where you left off.</p>
+          <p>Choose your name, then enter your password to pick up exactly where you left off.</p>
           <LoginForm />
         </div>
       </section>

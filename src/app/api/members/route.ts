@@ -7,6 +7,7 @@ import { ClientError, apiMember, errorResponse, handleMutation, readJson } from 
 import { validateAllowedSubjectIds } from "@/lib/access";
 import { isRestrictedMember } from "@/lib/permissions";
 import { normalizeRegistration } from "@/lib/format";
+import { toMemberSummary } from "@/lib/member-summary";
 import { hashPassword } from "@/lib/password";
 import { memberSchema, socialUrl } from "@/lib/validation";
 
@@ -24,11 +25,13 @@ export async function GET() {
       accessLevel: members.accessLevel,
       github: members.github,
       telegram: members.telegram,
+      avatarUpdatedAt: members.avatarUpdatedAt,
       mustChangePassword: members.mustChangePassword,
     }).from(members).orderBy(desc(members.role), members.fullName);
-    if (member.role !== "admin") return NextResponse.json(rows);
+    const summaries = rows.map(toMemberSummary);
+    if (member.role !== "admin") return NextResponse.json(summaries);
     const grants = await db.select().from(memberAllowedSubjects);
-    return NextResponse.json(rows.map((row) => ({
+    return NextResponse.json(summaries.map((row) => ({
       ...row,
       allowedSubjectIds: grants.filter((grant) => grant.memberId === row.id).map((grant) => grant.subjectId),
     })));

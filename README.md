@@ -8,7 +8,9 @@ Repository: [nugusamulatu67-ux/group-website](https://github.com/nugusamulatu67-
 
 ## Features
 
-- **Private member access** with registration-number login and secure session cookies.
+- **Private member access** with permanent-member quick login, registration-number fallback, and secure session cookies.
+- **Persistent light and dark themes** with an accessible toggle and system-theme defaults.
+- **Profile pictures** with browser-side resizing, validated uploads, and Turso-backed persistence.
 - **Forced password changes** for seeded accounts and admin-reset passwords.
 - **Admin-managed team** with member creation, editing, removal, roles, GitHub, and Telegram profiles.
 - **Five academic years** with two semesters each.
@@ -18,7 +20,7 @@ Repository: [nugusamulatu67-ux/group-website](https://github.com/nugusamulatu67-
 - **Project board** with Planning, In progress, Review, and Completed columns.
 - **Project tracking** with leads, assigned teammates, deadlines, progress, and milestones.
 - **Workspace search** across subjects, materials, announcements, projects, and members.
-- **Responsive application shell** with desktop sidebar, mobile menu, and bottom navigation.
+- **Responsive application shell** with desktop sidebar, mobile menu, bottom navigation, and a labeled logout action.
 - **Motion-aware interface** with staggered entrances, floating panels, hover feedback, and reduced-motion support.
 - **Role-based permissions** for administrators, project teams, and content authors.
 - **Restricted member access** for temporary teammates, limited to admin-selected subjects with a read-only workspace.
@@ -113,7 +115,7 @@ The seed operation is idempotent. Existing members, subjects, and the welcome an
 
 7. Open [http://localhost:3000](http://localhost:3000).
 
-Sign in with `1729/17` or `RU 1729/17` and the temporary password you configured.
+Choose **Nugusa Mulatu** on the sign-in page and enter the temporary password you configured, or use **Use a registration number instead** and sign in with `1729/17` or `RU 1729/17`.
 
 ## Environment variables
 
@@ -159,7 +161,7 @@ Vercel's filesystem is ephemeral, so `file:local.db` is suitable only for local 
    npx vercel env run --environment=production -- npm run db:seed
    ```
 
-   For an existing production database, run `db:push` before deploying code that uses the restricted-access fields. The access migration is additive: existing members receive `full` access, and their current workspace behavior is preserved.
+   For an existing production database, run `db:push` before deploying code that uses the restricted-access or profile-picture fields. These migrations are additive: existing members receive `full` access and a blank avatar, preserving their current workspace behavior.
 
 7. Deploy from the Vercel dashboard or push to `main` when Git auto-deployments are enabled.
 
@@ -196,7 +198,7 @@ Use a unique `SESSION_SECRET` for production. Rotate it if it is ever exposed; r
 - **Project leads, assigned teammates, and administrators** can update projects and milestones.
 - Administrators cannot remove their own account or remove their own admin access.
 - The workspace always retains at least one administrator.
-- Member social profiles are managed by administrators; every member can change their own password.
+- Member social profiles are managed by administrators; every member can change their own password and upload or remove their own profile picture.
 
 ### Managing temporary access
 
@@ -210,6 +212,8 @@ In **Team members**, add or edit a member and choose **Restricted access** under
 - Mutation endpoints enforce same-origin requests.
 - Request bodies are parsed as JSON and validated with Zod.
 - Material URLs accept only HTTP or HTTPS.
+- Profile pictures accept only JPG, PNG, or WebP, are size-limited, checked by file signature, and served with `nosniff`.
+- Avatar image bytes stay in the database; clients receive only authenticated, versioned image URLs.
 - Server errors return safe client-facing messages instead of internal details.
 - Role and ownership checks are enforced on the server, not only in the interface.
 
@@ -231,8 +235,10 @@ src/
     team/                  Team directory and member management
     ui/                    Shared brand, avatar, modal, and empty-state UI
     AppShell.tsx           Desktop and mobile application navigation
-    LoginForm.tsx          Authentication form
+    AvatarForm.tsx         Self-service profile-picture controls
+    LoginForm.tsx          Member-first authentication form
     ProfileForms.tsx       Password and social-profile forms
+    ThemeToggle.tsx        Persistent light/dark theme control
   db/
     index.ts               libSQL/Drizzle connection
     schema.ts              Database tables and relationships
@@ -240,7 +246,11 @@ src/
     access.ts               Server-side subject visibility and access validation
     api.ts                 API errors, validation helpers, and authorization
     auth.ts                Password authentication and signed sessions
+    avatars.ts             Versioned avatar URL helper
+    avatar-data.ts         Server-side image validation
     format.ts              Formatting and status helpers
+    member-summary.ts      Safe member summary mapping
+    permanent-members.ts   Fixed permanent-member directory
     password.ts            scrypt password hashing and verification
     permissions.ts         Shared full/restricted access predicates
     projects.ts            Project queries and permission helpers

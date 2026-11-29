@@ -4,6 +4,7 @@ import { createClient } from "@libsql/client";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import { hashPassword } from "../src/lib/password";
+import { permanentMembers } from "../src/lib/permanent-members";
 import * as schema from "../src/db/schema";
 
 if (!process.env.TURSO_DATABASE_URL) config({ path: ".env.local" });
@@ -16,13 +17,7 @@ const db = drizzle(createClient({
   authToken: process.env.TURSO_AUTH_TOKEN ?? process.env.DATABASE_TOKEN,
 }), { schema });
 
-const team = [
-  { fullName: "Melkamu Endriyas", registrationNumber: "1445/17", role: "member" as const },
-  { fullName: "Nugusa Mulatu", registrationNumber: "1729/17", role: "admin" as const },
-  { fullName: "Selam Jima", registrationNumber: "1948/17", role: "member" as const },
-  { fullName: "Sena Tesfaye", registrationNumber: "1974/17", role: "member" as const },
-  { fullName: "Sifen Abi", registrationNumber: "2001/17", role: "member" as const },
-];
+const team = permanentMembers;
 
 const subjects = [
   { code: "WDP 301", name: "Web Design and Programming", description: "Building thoughtful, accessible experiences for the web.", color: "sage" },

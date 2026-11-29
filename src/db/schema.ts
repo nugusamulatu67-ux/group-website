@@ -9,6 +9,8 @@ export const members = sqliteTable("members", {
   accessLevel: text("access_level", { enum: ["full", "restricted"] }).notNull().default("full"),
   github: text("github"),
   telegram: text("telegram"),
+  avatarData: text("avatar_data"),
+  avatarUpdatedAt: text("avatar_updated_at"),
   mustChangePassword: integer("must_change_password", { mode: "boolean" }).notNull().default(true),
   createdAt: text("created_at").notNull(),
 });

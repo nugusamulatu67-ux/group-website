@@ -48,7 +48,7 @@ export function ProjectBoard({ projects, subjects, members, currentMember, start
                   <h3><Link href={`/projects/${project.id}`}>{project.title}</Link></h3>
                   <p>{project.description}</p>
                   <div className="progress-track"><span style={{ width: `${project.progress}%` }} /></div><div className="progress-label"><span>Progress</span><strong>{project.progress}%</strong></div>
-                  <div className="project-card-footer"><div className="avatar-stack">{project.members.slice(0, 3).map((member) => <Avatar key={member.id} name={member.fullName} size="sm" />)}{project.members.length > 3 && <Avatar name={`+${project.members.length - 3}`} size="sm" className="avatar-stack-more" />}</div><span className={`project-due ${overdue ? "overdue" : ""}`}><CalendarDays />{formatDate(project.dueDate)}</span></div>
+                  <div className="project-card-footer"><div className="avatar-stack">{project.members.slice(0, 3).map((member) => <Avatar key={member.id} name={member.fullName} src={member.avatarUrl} size="sm" />)}{project.members.length > 3 && <Avatar name={`+${project.members.length - 3}`} size="sm" className="avatar-stack-more" />}</div><span className={`project-due ${overdue ? "overdue" : ""}`}><CalendarDays />{formatDate(project.dueDate)}</span></div>
                 </article>;
               })}
               {!columnProjects.length && <div style={{ color: "#8b968e", fontSize: 10, textAlign: "center", padding: "25px 8px" }}>No projects here yet</div>}

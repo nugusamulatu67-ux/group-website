@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { announcements, materials, members, projects, subjects } from "@/db/schema";
 import { requireMember } from "@/lib/auth";
 import { getVisibleSubjects, visibleSubjectCondition } from "@/lib/access";
+import { memberAvatarUrl } from "@/lib/avatars";
 import { relativeDate } from "@/lib/format";
 import { isRestrictedMember } from "@/lib/permissions";
 
@@ -32,7 +33,9 @@ export default async function DashboardPage() {
     body: announcements.body,
     category: announcements.category,
     createdAt: announcements.createdAt,
+    authorId: announcements.authorId,
     authorName: members.fullName,
+    authorAvatarUpdatedAt: members.avatarUpdatedAt,
   }).from(announcements).leftJoin(members, eq(announcements.authorId, members.id)).where(visibleSubjectCondition(member, announcements.subjectId)).orderBy(desc(announcements.pinned), desc(announcements.createdAt)).limit(1);
   const upcoming = await db.select({ id: projects.id, title: projects.title, dueDate: projects.dueDate, status: projects.status })
     .from(projects).where(and(isNotNull(projects.dueDate), ne(projects.status, "completed"), visibleSubjectCondition(member, projects.subjectId))).orderBy(asc(projects.dueDate)).limit(3);
@@ -93,7 +96,7 @@ export default async function DashboardPage() {
             {latestAnnouncement ? <>
               <h3>{latestAnnouncement.title}</h3>
               <p>{latestAnnouncement.body}</p>
-              <div className="announcement-author"><Avatar name={latestAnnouncement.authorName ?? "Former member"} size="sm" /><div><strong>{latestAnnouncement.authorName ?? "Former member"}</strong><span>{relativeDate(latestAnnouncement.createdAt)}</span></div></div>
+              <div className="announcement-author"><Avatar name={latestAnnouncement.authorName ?? "Former member"} src={latestAnnouncement.authorId && latestAnnouncement.authorAvatarUpdatedAt ? memberAvatarUrl({ id: latestAnnouncement.authorId, avatarUpdatedAt: latestAnnouncement.authorAvatarUpdatedAt }) : null} size="sm" /><div><strong>{latestAnnouncement.authorName ?? "Former member"}</strong><span>{relativeDate(latestAnnouncement.createdAt)}</span></div></div>
               <Link href="/announcements" className="text-link">Read all updates <ArrowRight /></Link>
             </> : <p>{restricted ? "No announcements have been shared for your subjects yet." : "No announcements yet. Start the conversation with your group."}</p>}
           </section>

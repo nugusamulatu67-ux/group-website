@@ -20,6 +20,10 @@ export const passwordSchema = z.object({
   newPassword: z.string().min(8, "Use at least 8 characters.").max(128),
 });
 
+export const avatarSchema = z.object({
+  dataUrl: z.string().min(40).max(700_000, "Choose a smaller profile picture."),
+});
+
 export const memberSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   registrationNumber: z.string().trim().regex(/^(?:RU\s*)?\d{3,5}\/\d{1,2}$/i, "Use a registration number like 2010/17."),

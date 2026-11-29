@@ -13,7 +13,8 @@ import { getVisibleSubjects } from "@/lib/access";
 import { isRestrictedMember } from "@/lib/permissions";
 import { formatDate, formatRegistration, projectStatuses } from "@/lib/format";
 import { canManageProject, getAllMembers, getProjectById } from "@/lib/projects";
-import type { MemberSummary, ProjectSummary } from "@/lib/types";
+import { toMemberSummary } from "@/lib/member-summary";
+import type { ProjectSummary } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
     getVisibleSubjects(member),
     restricted ? Promise.resolve([]) : getAllMembers(),
   ]);
-  const currentMember: MemberSummary = { id: member.id, fullName: member.fullName, registrationNumber: member.registrationNumber, role: member.role, accessLevel: member.accessLevel, github: member.github, telegram: member.telegram, mustChangePassword: member.mustChangePassword };
+  const currentMember = toMemberSummary(member);
   const canManage = await canManageProject(member, id);
   const summary: ProjectSummary = { ...project, leadName: project.members.find((person) => person.id === project.leadId)?.fullName ?? null, members: project.members };
   const status = projectStatuses.find((item) => item.value === project.status)!;
@@ -53,7 +54,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         <MilestonePanel projectId={project.id} initialMilestones={projectMilestones} canManage={canManage} />
         <aside>
           <section className="card project-side-panel"><h3>Project progress</h3><div className="project-progress-number">{project.progress}%</div><div className="progress-track" style={{ height: 8, marginBottom: 10 }}><span style={{ width: `${project.progress}%` }} /></div><span className={`badge badge-${project.status === "completed" ? "green" : project.status === "review" ? "purple" : project.status === "in_progress" ? "orange" : ""}`}>{project.status === "completed" && <CheckCircle2 />}{status.label}</span></section>
-          <section className="card project-side-panel"><h3>Project team</h3><div className="project-team-list">{project.members.map((person) => <div className="project-team-person" key={person.id}><Avatar name={person.fullName} size="md" /><div><strong>{person.fullName}</strong><span>{formatRegistration(person.registrationNumber)}{person.id === project.leadId ? " · Project lead" : ""}</span></div></div>)}</div></section>
+          <section className="card project-side-panel"><h3>Project team</h3><div className="project-team-list">{project.members.map((person) => <div className="project-team-person" key={person.id}><Avatar name={person.fullName} src={person.avatarUrl} size="md" /><div><strong>{person.fullName}</strong><span>{formatRegistration(person.registrationNumber)}{person.id === project.leadId ? " · Project lead" : ""}</span></div></div>)}</div></section>
         </aside>
       </div>
     </>

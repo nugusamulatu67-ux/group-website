@@ -15,6 +15,7 @@ export type AnnouncementItem = {
   subjectName: string | null;
   authorId: string | null;
   authorName: string | null;
+  authorAvatarUpdatedAt: string | null;
   pinned: boolean;
   createdAt: string;
 };

@@ -45,3 +45,35 @@ export type ProjectSummary = {
   dueDate: string | null;
   members: { id: string; fullName: string; avatarUrl: string | null }[];
 };
+
+export type PollOptionSummary = {
+  id: string;
+  text: string;
+  votes: number;
+};
+
+export type PollSummary = {
+  id: string;
+  question: string;
+  subjectId: string | null;
+  subjectCode: string | null;
+  authorId: string | null;
+  authorName: string | null;
+  closed: boolean;
+  createdAt: string;
+  options: PollOptionSummary[];
+  totalVotes: number;
+  myOptionId: string | null;
+};
+
+export type DashboardWidgetId =
+  | "stats"
+  | "subjects"
+  | "announcements"
+  | "deadlines"
+  | "polls";
+
+export type DashboardWidgetLayout = {
+  order: DashboardWidgetId[];
+  hidden: DashboardWidgetId[];
+};

@@ -14,7 +14,7 @@ if (!password || password.length < 8) throw new Error("Set SEED_PASSWORD to at l
 
 const db = drizzle(createClient({
   url: process.env.TURSO_DATABASE_URL ?? process.env.DATABASE_URL ?? "file:local.db",
-  authToken: process.env.TURSO_AUTH_TOKEN ?? process.env.DATABASE_TOKEN,
+  authToken: process.env.TURSO_AUTH_TOKEN || process.env.DATABASE_TOKEN || undefined,
 }), { schema });
 
 const team = permanentMembers;

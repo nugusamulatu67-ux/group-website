@@ -11,6 +11,7 @@ export const members = sqliteTable("members", {
   telegram: text("telegram"),
   avatarData: text("avatar_data"),
   avatarUpdatedAt: text("avatar_updated_at"),
+  dashboardWidgets: text("dashboard_widgets"),
   mustChangePassword: integer("must_change_password", { mode: "boolean" }).notNull().default(true),
   createdAt: text("created_at").notNull(),
 });
@@ -80,3 +81,26 @@ export const milestones = sqliteTable("milestones", {
   dueDate: text("due_date"),
   createdAt: text("created_at").notNull(),
 }, (table) => [index("milestones_project_idx").on(table.projectId)]);
+
+export const polls = sqliteTable("polls", {
+  id: text("id").primaryKey(),
+  question: text("question").notNull(),
+  subjectId: text("subject_id").references(() => subjects.id, { onDelete: "set null" }),
+  authorId: text("author_id").references(() => members.id, { onDelete: "set null" }),
+  closed: integer("closed", { mode: "boolean" }).notNull().default(false),
+  createdAt: text("created_at").notNull(),
+}, (table) => [index("polls_subject_idx").on(table.subjectId)]);
+
+export const pollOptions = sqliteTable("poll_options", {
+  id: text("id").primaryKey(),
+  pollId: text("poll_id").notNull().references(() => polls.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  position: integer("position").notNull().default(0),
+}, (table) => [index("poll_options_poll_idx").on(table.pollId)]);
+
+export const pollVotes = sqliteTable("poll_votes", {
+  pollId: text("poll_id").notNull().references(() => polls.id, { onDelete: "cascade" }),
+  optionId: text("option_id").notNull().references(() => pollOptions.id, { onDelete: "cascade" }),
+  memberId: text("member_id").notNull().references(() => members.id, { onDelete: "cascade" }),
+  createdAt: text("created_at").notNull(),
+}, (table) => [primaryKey({ columns: [table.pollId, table.memberId] })]);

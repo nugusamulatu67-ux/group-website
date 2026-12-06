@@ -24,6 +24,10 @@ Repository: [nugusamulatu67-ux/group-website](https://github.com/nugusamulatu67-
 - **Motion-aware interface** with staggered entrances, floating panels, hover feedback, and reduced-motion support.
 - **Role-based permissions** for administrators, project teams, and content authors.
 - **Restricted member access** for temporary teammates, limited to admin-selected subjects with a read-only workspace.
+- **Quick polls** for group decisions, with live vote bars, close/reopen and per-member vote changes.
+- **Video hub** with searchable study and coding YouTube topics, plus inline YouTube playback for video links shared as materials.
+- **Customizable overview** so each member can show, hide and reorder their dashboard widgets.
+- **Telegram mirror** that posts new announcements to a channel when `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are configured.
 
 ## Seeded academic data
 
@@ -125,6 +129,8 @@ Choose **Nugusa Mulatu** on the sign-in page and enter the temporary password yo
 | `DATABASE_TOKEN` | Turso only | Authentication token for the Turso database |
 | `SESSION_SECRET` | Yes | Secret used to sign session cookies; minimum 32 characters |
 | `SEED_PASSWORD` | Seeding only | Shared temporary password for newly seeded members |
+| `TELEGRAM_BOT_TOKEN` | Optional | Telegram bot token; enables mirroring new announcements to a channel |
+| `TELEGRAM_CHAT_ID` | Optional | Telegram channel/chat ID that receives announcement posts |
 
 The Vercel Turso Marketplace integration supplies `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`; the application and Drizzle configuration accept those names automatically.
 

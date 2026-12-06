@@ -1,19 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, asc, count, desc, eq, isNotNull, ne } from "drizzle-orm";
-import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, FolderKanban, Megaphone, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BarChart3, BookOpen, CalendarDays, FolderKanban, Megaphone, Sparkles, Users } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { SubjectCard } from "@/components/subjects/SubjectCard";
+import { DashboardWidgets, type DashboardWidget } from "@/components/dashboard/DashboardWidgets";
 import { db } from "@/db";
 import { announcements, materials, members, projects, subjects } from "@/db/schema";
 import { requireMember } from "@/lib/auth";
 import { getSubjectActivityCounts, getVisibleSubjects, visibleSubjectCondition } from "@/lib/access";
 import { memberAvatarUrl } from "@/lib/avatars";
+import { getPolls } from "@/lib/polls";
 import { relativeDate } from "@/lib/format";
 import { isRestrictedMember } from "@/lib/permissions";
+import type { DashboardWidgetId, DashboardWidgetLayout } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Overview" };
 export const dynamic = "force-dynamic";
+
+const defaultOrder: DashboardWidgetId[] = ["stats", "subjects", "announcements", "deadlines", "polls"];
+
+function parseLayout(raw: string | null): DashboardWidgetLayout {
+  if (!raw) return { order: defaultOrder, hidden: [] };
+  try {
+    const parsed = JSON.parse(raw) as Partial<DashboardWidgetLayout>;
+    return {
+      order: Array.isArray(parsed.order) ? parsed.order as DashboardWidgetId[] : defaultOrder,
+      hidden: Array.isArray(parsed.hidden) ? parsed.hidden as DashboardWidgetId[] : [],
+    };
+  } catch {
+    return { order: defaultOrder, hidden: [] };
+  }
+}
 
 export default async function DashboardPage() {
   const member = await requireMember();
@@ -40,11 +58,78 @@ export default async function DashboardPage() {
   }).from(announcements).leftJoin(members, eq(announcements.authorId, members.id)).where(visibleSubjectCondition(member, announcements.subjectId)).orderBy(desc(announcements.pinned), desc(announcements.createdAt)).limit(1);
   const upcoming = await db.select({ id: projects.id, title: projects.title, dueDate: projects.dueDate, status: projects.status })
     .from(projects).where(and(isNotNull(projects.dueDate), ne(projects.status, "completed"), visibleSubjectCondition(member, projects.subjectId))).orderBy(asc(projects.dueDate)).limit(3);
+  const openPolls = (await getPolls(member, member.id)).filter((poll) => !poll.closed).slice(0, 2);
   const firstName = member.fullName.split(" ")[0];
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const setupMetrics = restricted ? [subjectCount.value, materialCount.value, projectCount.value] : [memberCount.value, subjectCount.value, materialCount.value, projectCount.value];
   const setupProgress = Math.round((setupMetrics.filter(Boolean).length / setupMetrics.length) * 100);
+  const layout = parseLayout(member.dashboardWidgets);
+
+  const widgets: DashboardWidget[] = [
+    {
+      id: "stats",
+      label: "Summary cards",
+      node: (
+        <section className="stats-grid" aria-label="Workspace summary">
+          {!restricted && <Link href="/team" className="card stat-card"><div className="stat-top"><span className="stat-icon"><Users /></span><span className="stat-trend">Your study crew</span></div><div className="stat-value">{memberCount.value}</div><div className="stat-label">Team members</div></Link>}
+          <Link href="/subjects" className="card stat-card"><div className="stat-top"><span className="stat-icon orange"><BookOpen /></span><span className="stat-trend">{restricted ? "Your allowed subjects" : "Year 3 · Semester 1"}</span></div><div className="stat-value">{subjectCount.value}</div><div className="stat-label">{restricted ? "Assigned subjects" : "Active subjects"}</div></Link>
+          <Link href="/materials" className="card stat-card"><div className="stat-top"><span className="stat-icon blue"><Megaphone /></span><span className="stat-trend">Shared knowledge</span></div><div className="stat-value">{materialCount.value}</div><div className="stat-label">Study materials</div></Link>
+          <Link href="/projects" className="card stat-card"><div className="stat-top"><span className="stat-icon purple"><FolderKanban /></span><span className="stat-trend">Work in motion</span></div><div className="stat-value">{projectCount.value}</div><div className="stat-label">Group projects</div></Link>
+        </section>
+      ),
+    },
+    {
+      id: "subjects",
+      label: "Subjects",
+      node: (
+        <section>
+          <div className="section-heading"><div><h2>{restricted ? "Your subjects" : "This semester's subjects"}</h2><p>{restricted ? "Selected by your admin" : "Year 3 · First semester"}</p></div><Link href="/subjects" className="text-link">View all years <ArrowRight /></Link></div>
+          <div className="subject-grid">
+            {currentSubjects.map((subject) => <SubjectCard key={subject.id} subject={subject} materialCount={activityCounts.get(subject.id)?.materials ?? 0} projectCount={activityCounts.get(subject.id)?.projects ?? 0} />)}
+          </div>
+        </section>
+      ),
+    },
+    {
+      id: "announcements",
+      label: "Latest announcement",
+      node: (
+        <section className="card announcement-preview">
+          <span className="badge badge-orange"><Sparkles />Latest announcement</span>
+          {latestAnnouncement ? <>
+            <h3>{latestAnnouncement.title}</h3>
+            <p>{latestAnnouncement.body}</p>
+            <div className="announcement-author"><Avatar name={latestAnnouncement.authorName ?? "Former member"} src={latestAnnouncement.authorId && latestAnnouncement.authorAvatarUpdatedAt ? memberAvatarUrl({ id: latestAnnouncement.authorId, avatarUpdatedAt: latestAnnouncement.authorAvatarUpdatedAt }) : null} size="sm" /><div><strong>{latestAnnouncement.authorName ?? "Former member"}</strong><span>{relativeDate(latestAnnouncement.createdAt)}</span></div></div>
+            <Link href="/announcements" className="text-link">Read all updates <ArrowRight /></Link>
+          </> : <p>{restricted ? "No announcements have been shared for your subjects yet." : "No announcements yet. Start the conversation with your group."}</p>}
+        </section>
+      ),
+    },
+    {
+      id: "deadlines",
+      label: "Upcoming deadlines",
+      node: (
+        <section className="card deadline-panel">
+          <div className="section-heading"><div><h2>Upcoming deadlines</h2><p>Stay a step ahead</p></div><CalendarDays size={19} className="muted" /></div>
+          {upcoming.length ? <div className="deadline-list">{upcoming.map((project) => {
+            const date = new Date(`${project.dueDate}T12:00:00`);
+            return <Link href={`/projects/${project.id}`} className="deadline-row" key={project.id}><div className="deadline-date"><strong>{date.getDate()}</strong><span>{date.toLocaleString("en", { month: "short" })}</span></div><div className="deadline-info"><strong>{project.title}</strong><span>Project deadline</span></div><ArrowRight size={14} /></Link>;
+          })}</div> : <div className="deadline-empty"><CalendarDays size={22} /><p>{restricted ? "No upcoming deadlines in your subjects." : "No deadlines yet. Create a project to start tracking one."}</p><Link href="/projects" className="text-link">Go to projects <ArrowRight /></Link></div>}
+        </section>
+      ),
+    },
+    {
+      id: "polls",
+      label: "Active polls",
+      node: (
+        <section className="card poll-preview">
+          <div className="section-heading"><div><h2><BarChart3 size={18} />Active polls</h2><p>Decide together, fast</p></div><Link href="/polls" className="text-link">All polls <ArrowRight /></Link></div>
+          {openPolls.length ? <div className="poll-preview-list">{openPolls.map((poll) => <Link href="/polls" className="poll-preview-row" key={poll.id}><span className="poll-preview-q">{poll.question}</span><span className="poll-preview-meta">{poll.totalVotes} {poll.totalVotes === 1 ? "vote" : "votes"}</span></Link>)}</div> : <div className="deadline-empty"><BarChart3 size={22} /><p>No open polls right now.</p><Link href="/polls" className="text-link">Create a poll <ArrowRight /></Link></div>}
+        </section>
+      ),
+    },
+  ];
 
   return (
     <>
@@ -77,39 +162,7 @@ export default async function DashboardPage() {
         <span className="hero-sticker"><Sparkles />{restricted ? "Your focused workspace" : "Built for your crew"}</span>
       </section>
 
-      <section className="stats-grid" aria-label="Workspace summary">
-        {!restricted && <Link href="/team" className="card stat-card"><div className="stat-top"><span className="stat-icon"><Users /></span><span className="stat-trend">Your study crew</span></div><div className="stat-value">{memberCount.value}</div><div className="stat-label">Team members</div></Link>}
-        <Link href="/subjects" className="card stat-card"><div className="stat-top"><span className="stat-icon orange"><BookOpen /></span><span className="stat-trend">{restricted ? "Your allowed subjects" : "Year 3 · Semester 1"}</span></div><div className="stat-value">{subjectCount.value}</div><div className="stat-label">{restricted ? "Assigned subjects" : "Active subjects"}</div></Link>
-        <Link href="/materials" className="card stat-card"><div className="stat-top"><span className="stat-icon blue"><Megaphone /></span><span className="stat-trend">Shared knowledge</span></div><div className="stat-value">{materialCount.value}</div><div className="stat-label">Study materials</div></Link>
-        <Link href="/projects" className="card stat-card"><div className="stat-top"><span className="stat-icon purple"><FolderKanban /></span><span className="stat-trend">Work in motion</span></div><div className="stat-value">{projectCount.value}</div><div className="stat-label">Group projects</div></Link>
-      </section>
-
-      <div className="dashboard-grid">
-        <section>
-          <div className="section-heading"><div><h2>{restricted ? "Your subjects" : "This semester's subjects"}</h2><p>{restricted ? "Selected by your admin" : "Year 3 · First semester"}</p></div><Link href="/subjects" className="text-link">View all years <ArrowRight /></Link></div>
-          <div className="subject-grid">
-            {currentSubjects.map((subject) => <SubjectCard key={subject.id} subject={subject} materialCount={activityCounts.get(subject.id)?.materials ?? 0} projectCount={activityCounts.get(subject.id)?.projects ?? 0} />)}
-          </div>
-        </section>
-        <aside className="dashboard-side">
-          <section className="card announcement-preview">
-            <span className="badge badge-orange"><Sparkles />Latest announcement</span>
-            {latestAnnouncement ? <>
-              <h3>{latestAnnouncement.title}</h3>
-              <p>{latestAnnouncement.body}</p>
-              <div className="announcement-author"><Avatar name={latestAnnouncement.authorName ?? "Former member"} src={latestAnnouncement.authorId && latestAnnouncement.authorAvatarUpdatedAt ? memberAvatarUrl({ id: latestAnnouncement.authorId, avatarUpdatedAt: latestAnnouncement.authorAvatarUpdatedAt }) : null} size="sm" /><div><strong>{latestAnnouncement.authorName ?? "Former member"}</strong><span>{relativeDate(latestAnnouncement.createdAt)}</span></div></div>
-              <Link href="/announcements" className="text-link">Read all updates <ArrowRight /></Link>
-            </> : <p>{restricted ? "No announcements have been shared for your subjects yet." : "No announcements yet. Start the conversation with your group."}</p>}
-          </section>
-          <section className="card deadline-panel">
-            <div className="section-heading"><div><h2>Upcoming deadlines</h2><p>Stay a step ahead</p></div><CalendarDays size={19} className="muted" /></div>
-            {upcoming.length ? <div className="deadline-list">{upcoming.map((project) => {
-              const date = new Date(`${project.dueDate}T12:00:00`);
-              return <Link href={`/projects/${project.id}`} className="deadline-row" key={project.id}><div className="deadline-date"><strong>{date.getDate()}</strong><span>{date.toLocaleString("en", { month: "short" })}</span></div><div className="deadline-info"><strong>{project.title}</strong><span>Project deadline</span></div><ArrowRight size={14} /></Link>;
-            })}</div> : <div className="deadline-empty"><CalendarDays size={22} /><p>{restricted ? "No upcoming deadlines in your subjects." : "No deadlines yet. Create a project to start tracking one."}</p><Link href="/projects" className="text-link">Go to projects <ArrowRight /></Link></div>}
-          </section>
-        </aside>
-      </div>
+      <DashboardWidgets widgets={widgets} initialOrder={layout.order} initialHidden={layout.hidden} />
     </>
   );
 }

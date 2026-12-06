@@ -71,8 +71,25 @@ export const projectSchema = z.object({
 });
 
 export const milestoneSchema = z.object({
-  title: z.string().trim().min(2).max(160),
+  title: z.string().trim().min(2, "Use at least 2 characters.").max(160),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
+});
+
+export const pollSchema = z.object({
+  question: z.string().trim().min(3, "Ask a clear question.").max(180),
+  subjectId: z.string().trim().max(80).optional(),
+  options: z.array(z.string().trim().min(1, "Each option needs text.").max(120))
+    .min(2, "Add at least two options.")
+    .max(8, "Keep polls to eight options or fewer."),
+});
+
+export const pollVoteSchema = z.object({
+  optionId: z.string().trim().min(1).max(80),
+});
+
+export const dashboardWidgetsSchema = z.object({
+  order: z.array(z.string().trim().min(1).max(40)).max(20),
+  hidden: z.array(z.string().trim().min(1).max(40)).max(20),
 });
 
 export function socialUrl(value: string, platform: "github" | "telegram") {

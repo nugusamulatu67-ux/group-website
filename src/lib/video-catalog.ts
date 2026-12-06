@@ -1,0 +1,158 @@
+export type VideoCategory = "study" | "coding";
+
+export type CatalogVideo = {
+  id: string;
+  title: string;
+  channel: string;
+  category: VideoCategory;
+  description: string;
+  query: string;
+  tags: string[];
+};
+
+export const videoCatalog: CatalogVideo[] = [
+  {
+    id: "study-math",
+    title: "Calculus & Linear Algebra essentials",
+    channel: "3Blue1Brown",
+    category: "study",
+    description: "Visual, intuitive explanations of the maths behind engineering and computing.",
+    query: "3blue1brown calculus linear algebra essence",
+    tags: ["math", "calculus", "linear algebra"],
+  },
+  {
+    id: "study-data-structures",
+    title: "Data structures explained visually",
+    channel: "GeeksforGeeks",
+    category: "study",
+    description: "Walkthroughs of arrays, trees, graphs and hashing with clear diagrams.",
+    query: "data structures full course geeksforgeeks",
+    tags: ["dsa", "algorithms", "exam"],
+  },
+  {
+    id: "study-dbms",
+    title: "Database management systems (DBMS)",
+    channel: "Gate Smashers",
+    category: "study",
+    description: "Relational models, SQL, normalization and transactions for your DB module.",
+    query: "dbms full course gate smashers normalization sql",
+    tags: ["database", "sql", "dbms"],
+  },
+  {
+    id: "study-os",
+    title: "Operating systems concepts",
+    channel: "Neso Academy",
+    category: "study",
+    description: "Processes, scheduling, memory and concurrency explained step by step.",
+    query: "operating system full course neso academy",
+    tags: ["os", "process", "memory"],
+  },
+  {
+    id: "study-computer-networks",
+    title: "Computer networks fundamentals",
+    channel: "Neso Academy",
+    category: "study",
+    description: "OSI/TCP-IP layers, protocols and addressing for networking exams.",
+    query: "computer networks full course neso academy",
+    tags: ["network", "osi", "tcp ip"],
+  },
+  {
+    id: "study-software-security",
+    title: "Software & web security basics",
+    channel: "Computerphile",
+    category: "study",
+    description: "Threats, cryptography and defensive development in short, focused videos.",
+    query: "web security basics computerphile",
+    tags: ["security", "crypto", "web"],
+  },
+  {
+    id: "study-requirements",
+    title: "Requirement engineering & UML",
+    channel: "SimpliLearn",
+    category: "study",
+    description: "Gathering, documenting and validating requirements with UML diagrams.",
+    query: "software requirement engineering uml tutorial",
+    tags: ["requirements", "uml", "software engineering"],
+  },
+  {
+    id: "study-productivity",
+    title: "Study techniques & focus",
+    channel: "Ali Abdaal",
+    category: "study",
+    description: "Evidence-based ways to study smarter, take notes and beat procrastination.",
+    query: "how to study effectively ali abdaal",
+    tags: ["productivity", "focus", "habits"],
+  },
+  {
+    id: "code-javascript",
+    title: "JavaScript full course",
+    channel: "freeCodeCamp",
+    category: "coding",
+    description: "The language of the web, from fundamentals to async and the DOM.",
+    query: "javascript full course for beginners freecodecamp",
+    tags: ["javascript", "web", "frontend"],
+  },
+  {
+    id: "code-react",
+    title: "React & Next.js in depth",
+    channel: "Traversy Media",
+    category: "coding",
+    description: "Components, hooks, routing and full-stack patterns for modern web apps.",
+    query: "react nextjs full course traversy media",
+    tags: ["react", "nextjs", "frontend"],
+  },
+  {
+    id: "code-python",
+    title: "Python for beginners",
+    channel: "freeCodeCamp",
+    category: "coding",
+    description: "A complete, hands-on path from syntax to real small projects.",
+    query: "python full course for beginners freecodecamp",
+    tags: ["python", "automation", "backend"],
+  },
+  {
+    id: "code-java",
+    title: "Java & OOP masterclass",
+    channel: "Bro Code",
+    category: "coding",
+    description: "Classes, objects, collections and the core of object-oriented programming.",
+    query: "java full course bro code oop",
+    tags: ["java", "oop", "backend"],
+  },
+  {
+    id: "code-c",
+    title: "C & assembly fundamentals",
+    channel: "freeCodeCamp",
+    category: "coding",
+    description: "Low-level programming that connects directly to your microprocessor module.",
+    query: "c programming full course freecodecamp",
+    tags: ["c", "assembly", "low level"],
+  },
+  {
+    id: "code-sql",
+    title: "SQL & databases in practice",
+    channel: "Programming with Mosh",
+    category: "coding",
+    description: "Write real queries, joins and schema designs you can use in your projects.",
+    query: "sql tutorial for beginners programming with mosh",
+    tags: ["sql", "database", "backend"],
+  },
+  {
+    id: "code-git",
+    title: "Git & GitHub for teams",
+    channel: "GitKraken",
+    category: "coding",
+    description: "Branching, merging and collaboration workflows your group needs.",
+    query: "git github full course for beginners",
+    tags: ["git", "github", "devops"],
+  },
+  {
+    id: "code-dsa",
+    title: "Algorithms & problem solving",
+    channel: "Abdul Bari",
+    category: "coding",
+    description: "Master the patterns behind coding interviews and efficient programs.",
+    query: "algorithms abdul bari full course",
+    tags: ["algorithms", "dsa", "interview"],
+  },
+];

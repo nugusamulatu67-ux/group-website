@@ -6,6 +6,15 @@ import { visibleSubjectCondition, type AccessViewer } from "./access";
 import type { PollSummary } from "./types";
 
 export async function getPolls(viewer: AccessViewer, memberId: string): Promise<PollSummary[]> {
+  try {
+    return await loadPolls(viewer, memberId);
+  } catch {
+    // Polls tables may not exist yet on an un-migrated database.
+    return [];
+  }
+}
+
+async function loadPolls(viewer: AccessViewer, memberId: string): Promise<PollSummary[]> {
   const rows = await db.select({
     id: polls.id,
     question: polls.question,

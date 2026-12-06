@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { members } from "@/db/schema";
+import { memberDashboardPrefs } from "@/db/schema";
 import { errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { dashboardWidgetsSchema } from "@/lib/validation";
 
@@ -8,9 +8,13 @@ export async function POST(request: Request) {
   try {
     const member = await handleMutation(request);
     const data = await readJson(request, dashboardWidgetsSchema);
-    await db.update(members)
-      .set({ dashboardWidgets: JSON.stringify({ order: data.order, hidden: data.hidden }) })
-      .where(eq(members.id, member.id));
+    const payload = JSON.stringify({ order: data.order, hidden: data.hidden });
+    try {
+      await db.insert(memberDashboardPrefs).values({ memberId: member.id, data: payload })
+        .onConflictDoUpdate({ target: memberDashboardPrefs.memberId, set: { data: payload } });
+    } catch {
+      return NextResponse.json({ error: "Dashboard preferences are not available yet. Please try again later." }, { status: 503 });
+    }
     return saved();
   } catch (error) {
     return errorResponse(error);

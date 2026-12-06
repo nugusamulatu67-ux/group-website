@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { SubjectCard } from "@/components/subjects/SubjectCard";
 import { DashboardWidgets, type DashboardWidget } from "@/components/dashboard/DashboardWidgets";
 import { db } from "@/db";
-import { announcements, materials, members, projects, subjects } from "@/db/schema";
+import { announcements, materials, memberDashboardPrefs, members, projects, subjects } from "@/db/schema";
 import { requireMember } from "@/lib/auth";
 import { getSubjectActivityCounts, getVisibleSubjects, visibleSubjectCondition } from "@/lib/access";
 import { memberAvatarUrl } from "@/lib/avatars";
@@ -58,13 +58,19 @@ export default async function DashboardPage() {
   }).from(announcements).leftJoin(members, eq(announcements.authorId, members.id)).where(visibleSubjectCondition(member, announcements.subjectId)).orderBy(desc(announcements.pinned), desc(announcements.createdAt)).limit(1);
   const upcoming = await db.select({ id: projects.id, title: projects.title, dueDate: projects.dueDate, status: projects.status })
     .from(projects).where(and(isNotNull(projects.dueDate), ne(projects.status, "completed"), visibleSubjectCondition(member, projects.subjectId))).orderBy(asc(projects.dueDate)).limit(3);
-  const openPolls = (await getPolls(member, member.id)).filter((poll) => !poll.closed).slice(0, 2);
+  const openPolls = await getPolls(member, member.id).then((polls) => polls.filter((poll) => !poll.closed).slice(0, 2)).catch(() => []);
   const firstName = member.fullName.split(" ")[0];
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const setupMetrics = restricted ? [subjectCount.value, materialCount.value, projectCount.value] : [memberCount.value, subjectCount.value, materialCount.value, projectCount.value];
   const setupProgress = Math.round((setupMetrics.filter(Boolean).length / setupMetrics.length) * 100);
-  const layout = parseLayout(member.dashboardWidgets);
+  let layout: DashboardWidgetLayout = { order: defaultOrder, hidden: [] };
+  try {
+    const [prefs] = await db.select().from(memberDashboardPrefs).where(eq(memberDashboardPrefs.memberId, member.id)).limit(1);
+    if (prefs) layout = parseLayout(prefs.data);
+  } catch {
+    // Preferences table may not exist yet on an un-migrated database; fall back to default layout.
+  }
 
   const widgets: DashboardWidget[] = [
     {

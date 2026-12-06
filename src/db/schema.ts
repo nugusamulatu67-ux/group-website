@@ -11,7 +11,6 @@ export const members = sqliteTable("members", {
   telegram: text("telegram"),
   avatarData: text("avatar_data"),
   avatarUpdatedAt: text("avatar_updated_at"),
-  dashboardWidgets: text("dashboard_widgets"),
   mustChangePassword: integer("must_change_password", { mode: "boolean" }).notNull().default(true),
   createdAt: text("created_at").notNull(),
 });
@@ -104,3 +103,8 @@ export const pollVotes = sqliteTable("poll_votes", {
   memberId: text("member_id").notNull().references(() => members.id, { onDelete: "cascade" }),
   createdAt: text("created_at").notNull(),
 }, (table) => [primaryKey({ columns: [table.pollId, table.memberId] })]);
+
+export const memberDashboardPrefs = sqliteTable("member_dashboard_prefs", {
+  memberId: text("member_id").primaryKey().references(() => members.id, { onDelete: "cascade" }),
+  data: text("data").notNull(),
+});

@@ -1,289 +1,175 @@
+<div align="center">
+
+<img src="public/images/banner.svg" alt="Campus Collective" width="100%">
+
 # Campus Collective
 
-A private, responsive academic workspace for a college study group. Campus Collective keeps semester subjects, shared materials, announcements, team profiles, and assignment projects in one place.
+**A shared academic workspace for your college group — subjects, materials, announcements, projects, polls, a video hub and live tech news, all in one calm, modern space.**
 
-Built with Next.js, TypeScript, Drizzle ORM, and libSQL/SQLite. It runs locally with a file database and is ready for persistent serverless storage through Turso on Vercel.
+<p>
+  <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=111" alt="Drizzle">
+  <img src="https://img.shields.io/badge/Turso-000000?logo=turso&logoColor=white" alt="Turso">
+  <img src="https://img.shields.io/badge/Framer%20Motion-0055FF?logo=framer&logoColor=white" alt="Framer Motion">
+  <img src="https://img.shields.io/badge/Deployed%20on-Vercel-000000?logo=vercel&logoColor=white" alt="Vercel">
+</p>
 
-Repository: [nugusamulatu67-ux/group-website](https://github.com/nugusamulatu67-ux/group-website)
+</div>
 
-## Features
+---
 
-- **Private member access** with permanent-member quick login, registration-number fallback, and secure session cookies.
-- **Persistent light and dark themes** with an accessible toggle and system-theme defaults.
-- **Profile pictures** with browser-side resizing, validated uploads, and Turso-backed persistence.
-- **Forced password changes** for seeded accounts and admin-reset passwords.
-- **Admin-managed team** with member creation, editing, removal, roles, GitHub, and Telegram profiles.
-- **Five academic years** with two semesters each.
-- **Subject workspaces** containing related materials and projects.
-- **Shared study library** for links, references, and note-only resources.
-- **Announcements** with categories, subject labels, pinning, editing, and deletion.
-- **Project board** with Planning, In progress, Review, and Completed columns.
-- **Project tracking** with leads, assigned teammates, deadlines, progress, and milestones.
-- **Workspace search** across subjects, materials, announcements, projects, and members.
-- **Responsive application shell** with desktop sidebar, mobile menu, bottom navigation, and a labeled logout action.
-- **Motion-aware interface** with staggered entrances, floating panels, hover feedback, and reduced-motion support.
-- **Role-based permissions** for administrators, project teams, and content authors.
-- **Restricted member access** for temporary teammates, limited to admin-selected subjects with a read-only workspace.
-- **Quick polls** for group decisions, with live vote bars, close/reopen and per-member vote changes.
-- **Video hub** with searchable study and coding YouTube topics, plus inline YouTube playback for video links shared as materials.
-- **Customizable overview** so each member can show, hide and reorder their dashboard widgets.
-- **Telegram mirror** that posts new announcements to a channel when `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are configured.
-- **Tech news** page that aggregates headlines from the free Hacker News and Dev.to APIs (no key required), with search and source filters.
+## ✨ Why Campus Collective
 
-## Seeded academic data
+Built for a 3rd-year software engineering group that was tired of chasing messages across chats. Campus Collective keeps everything the team needs in one place — with a warm, modern UI, subtle motion and a non-neon palette that stays calm during long study sessions.
 
-The seed script creates the following five members. Nugusa Mulatu is the group administrator.
+<div align="center">
+  <img src="public/images/screenshots/login.png" alt="Login page" width="49%">
+  <img src="public/images/screenshots/dashboard.png" alt="Dashboard overview" width="49%">
+</div>
 
-| Member | Registration number | Role |
-| --- | --- | --- |
-| Melkamu Endriyas | 1445/17 | Member |
-| Nugusa Mulatu | 1729/17 | Admin |
-| Selam Jima | 1948/17 | Member |
-| Sena Tesfaye | 1974/17 | Member |
-| Sifen Abi | 2001/17 | Member |
+---
 
-It also creates six subjects for **Year 3, Semester 1**:
+## 📸 Screenshots
 
-| Code | Subject |
+<table>
+  <tr>
+    <td align="center"><img src="public/images/screenshots/subjects.png" alt="Subjects"><br><b>Subjects by year &amp; semester</b></td>
+    <td align="center"><img src="public/images/screenshots/materials.png" alt="Materials"><br><b>Study materials &amp; inline video</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="public/images/screenshots/announcements.png" alt="Announcements"><br><b>Announcements</b></td>
+    <td align="center"><img src="public/images/screenshots/projects.png" alt="Projects"><br><b>Project board &amp; milestones</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="public/images/screenshots/polls.png" alt="Polls"><br><b>Quick polls &amp; live results</b></td>
+    <td align="center"><img src="public/images/screenshots/videos.png" alt="Video hub"><br><b>Study &amp; coding video hub</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="public/images/screenshots/news.png" alt="Tech news"><br><b>Live tech news</b></td>
+    <td align="center"><img src="public/images/screenshots/team.png" alt="Team"><br><b>Team &amp; access control</b></td>
+  </tr>
+</table>
+
+---
+
+## 🚀 Features
+
+- **Subjects by year & semester** with per-subject material and project counts.
+- **Study materials** — notes and links, with **inline YouTube playback** for video links.
+- **Announcements** with pinning, categories and an optional **Telegram channel mirror**.
+- **Project board** with statuses, progress, leads, members and **milestones**.
+- **Quick polls** — create, vote, change your vote, close/reopen, with live vote bars.
+- **Video hub** — searchable, filterable **Study** and **Coding** YouTube topics.
+- **Tech news** — live headlines from the free **Hacker News** and **Dev.to** APIs (no key).
+- **Customizable dashboard** — each member can show, hide and reorder widgets; saved per member.
+- **Member profiles & avatars** — profile pictures also appear on the login page.
+- **Roles & access** — admins, full members and **restricted (read-only)** members scoped to selected subjects.
+- **Modern UI** — Framer Motion transitions, staggered reveals, gradient accents, glass and soft shadows (reduced-motion friendly).
+- **Responsive** — collapsible sidebar/drawer, mobile bottom navigation and adaptive grids.
+
+---
+
+## 🧱 Tech Stack
+
+| Layer | Choice |
 | --- | --- |
-| WDP 301 | Web Design and Programming |
-| MAA 302 | Microprocessor and Assembly |
-| FSS 303 | Fundamental of Software Security |
-| ADB 304 | Advanced Database |
-| TAP 305 | Tools and Practices |
-| RE 306 | Requirement Engineering |
+| Framework | Next.js 16 (App Router) + React 19 |
+| Language | TypeScript |
+| Styling | Custom CSS design system (CSS variables, light/dark themes) |
+| Motion | Framer Motion |
+| Database | Turso (libSQL) via Drizzle ORM |
+| Auth | Signed, httpOnly session cookies (HMAC) |
+| Media | Local avatar storage in the database |
+| Integrations | Telegram Bot API, Hacker News API, Dev.to API, YouTube |
+| Hosting | Vercel |
 
-Every seeded account receives the password configured in `SEED_PASSWORD` and must change it after the first login. Share that temporary password privately; do not commit it to Git.
+---
 
-The seed operation is idempotent. Existing members, subjects, and the welcome announcement are not overwritten.
+## 🏁 Getting Started
 
-## Tech stack
+### Prerequisites
+- Node.js 20+
+- A Turso database (or local SQLite for development)
 
-- Next.js 16 App Router
-- React 19
-- TypeScript
-- Drizzle ORM and drizzle-kit
-- libSQL client with SQLite-compatible storage
-- Zod validation
-- Node.js cryptography with scrypt password hashes and HMAC-signed sessions
-- Local variable fonts from Fontsource
-- Lucide icons
+### Setup
+```bash
+# 1. Install dependencies
+npm install
 
-## Requirements
+# 2. Configure environment
+cp .env.example .env.local   # then fill in the values
 
-- Node.js 20.9 or newer
-- npm
-- A Turso database for persistent production deployment
+# 3. Create the schema
+npm run db:push
 
-## Local setup
+# 4. (Optional) Seed the first members and subjects
+npm run db:seed
 
-1. Install dependencies:
+# 5. Run the dev server
+npm run dev
+```
 
-   ```bash
-   npm install
-   ```
+Open [http://localhost:3000](http://localhost:3000).
 
-2. Create your local environment file:
-
-   ```bash
-   cp .env.example .env.local
-   ```
-
-3. Update `.env.local`:
-
-   ```env
-   DATABASE_URL=file:local.db
-   DATABASE_TOKEN=
-   SESSION_SECRET=replace-with-at-least-32-random-characters
-   SEED_PASSWORD=replace-with-a-strong-temporary-password
-   ```
-
-   `SESSION_SECRET` must contain at least 32 characters. `SEED_PASSWORD` must contain at least 8 characters; use a longer, unique password in practice.
-
-4. Create the database schema:
-
-   ```bash
-   npm run db:push
-   ```
-
-5. Seed the team, subjects, and welcome announcement:
-
-   ```bash
-   npm run db:seed
-   ```
-
-6. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-7. Open [http://localhost:3000](http://localhost:3000).
-
-Choose **Nugusa Mulatu** on the sign-in page and enter the temporary password you configured, or use **Use a registration number instead** and sign in with `1729/17` or `RU 1729/17`.
-
-## Environment variables
-
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `DATABASE_URL` | Yes | libSQL connection URL or `file:local.db` for local development |
-| `DATABASE_TOKEN` | Turso only | Authentication token for the Turso database |
-| `SESSION_SECRET` | Yes | Secret used to sign session cookies; minimum 32 characters |
-| `SEED_PASSWORD` | Seeding only | Shared temporary password for newly seeded members |
-| `TELEGRAM_BOT_TOKEN` | Optional | Telegram bot token; enables mirroring new announcements to a channel |
-| `TELEGRAM_CHAT_ID` | Optional | Telegram channel/chat ID that receives announcement posts |
-
-The Vercel Turso Marketplace integration supplies `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`; the application and Drizzle configuration accept those names automatically.
-
-Never commit `.env.local`, database files, tokens, or real passwords.
-
-## Scripts
-
+### Scripts
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the Next.js development server |
-| `npm run build` | Create an optimized production build |
-| `npm start` | Start the production server |
-| `npm run typecheck` | Run TypeScript without emitting files |
-| `npm run check` | Run type checking and a production build |
-| `npm run db:push` | Apply the Drizzle schema to the configured database |
-| `npm run db:seed` | Seed the initial members, subjects, and announcement |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run typecheck` | TypeScript check |
+| `npm run db:push` | Apply the Drizzle schema |
+| `npm run db:seed` | Seed members and subjects |
 
-## Deploy to Vercel with Turso
+---
 
-Vercel's filesystem is ephemeral, so `file:local.db` is suitable only for local development. Use Turso for shared, persistent production data.
+## 🔐 Environment Variables
 
-### Option A: Vercel Marketplace (recommended)
+| Variable | Required | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | libSQL connection URL (or `file:local.db` locally) |
+| `DATABASE_TOKEN` | Turso only | Turso authentication token |
+| `SESSION_SECRET` | Yes | Secret used to sign session cookies (min 32 chars) |
+| `SEED_PASSWORD` | Seeding only | Shared temporary password for seeded members |
+| `TELEGRAM_BOT_TOKEN` | Optional | Enables mirroring new announcements to a channel |
+| `TELEGRAM_CHAT_ID` | Optional | Telegram channel/chat ID that receives posts |
 
-1. Import `nugusamulatu67-ux/group-website` into Vercel as a Next.js project.
-2. Open the project's **Storage** tab, create a **Turso Cloud** libSQL database, and connect it to the project.
-3. Select the production and preview environments when connecting the database.
-4. The integration adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`; this project maps them automatically.
-5. Add a unique `SESSION_SECRET` of at least 32 characters and a strong `SEED_PASSWORD` of at least 8 characters in **Settings → Environment Variables**.
-6. Link the repository and initialize the production database:
+> The app also accepts `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` as aliases.
 
-   ```bash
-   npx vercel link
-   npx vercel env run --environment=production -- npm run db:push
-   npx vercel env run --environment=production -- npm run db:seed
-   ```
+---
 
-   For an existing production database, run `db:push` before deploying code that uses the restricted-access or profile-picture fields. These migrations are additive: existing members receive `full` access and a blank avatar, preserving their current workspace behavior.
+## 📁 Project Structure
 
-7. Deploy from the Vercel dashboard or push to `main` when Git auto-deployments are enabled.
-
-### Option B: Manual Turso credentials
-
-1. Create a libSQL database in Turso Cloud and retrieve its URL and authentication token.
-2. Configure the same production database locally, or run the schema commands from a trusted machine:
-
-   ```env
-   DATABASE_URL=libsql://your-database.turso.io
-   DATABASE_TOKEN=your-turso-token
-   SESSION_SECRET=your-long-random-session-secret
-   SEED_PASSWORD=your-strong-temporary-password
-   ```
-
-3. Apply the schema and seed data:
-
-   ```bash
-   npm run db:push
-   npm run db:seed
-   ```
-
-4. Add `DATABASE_URL`, `DATABASE_TOKEN`, `SESSION_SECRET`, and `SEED_PASSWORD` in the Vercel project settings, then deploy.
-
-Use a unique `SESSION_SECRET` for production. Rotate it if it is ever exposed; rotation invalidates existing sessions.
-
-## Permissions
-
-- **Administrators** can manage members, roles, subjects, and any material or announcement.
-- **Full members** retain access to the whole workspace, including general announcements and unassigned content.
-- **Restricted members** are intended for temporary teammates. They have read-only access to only the subjects an administrator selects for them. They cannot see general/unassigned content, the team directory, member search, workspace-wide counts, or content outside their grants.
-- Restricted access is enforced on the server for pages, search results, metadata, and direct API requests. Grant changes and revocations take effect on the member's next request, including existing sessions.
-- **Members** can share materials and announcements, and manage the items they authored.
-- **Project leads, assigned teammates, and administrators** can update projects and milestones.
-- Administrators cannot remove their own account or remove their own admin access.
-- The workspace always retains at least one administrator.
-- Member social profiles are managed by administrators; every member can change their own password and upload or remove their own profile picture.
-
-### Managing temporary access
-
-In **Team members**, add or edit a member and choose **Restricted access** under **Workspace access**. Select one or more allowed subjects; leaving every subject unchecked gives the account no workspace content access. Restricted accounts cannot create, edit, or delete materials, announcements, projects, or milestones. Change the member back to **Full access** or remove the account when the temporary assignment ends.
-
-## Security
-
-- Passwords are salted and hashed with scrypt.
-- Sessions use HMAC-SHA256 signatures and HTTP-only, SameSite cookies.
-- Production cookies are secure.
-- Mutation endpoints enforce same-origin requests.
-- Request bodies are parsed as JSON and validated with Zod.
-- Material URLs accept only HTTP or HTTPS.
-- Profile pictures accept only JPG, PNG, or WebP, are size-limited, checked by file signature, and served with `nosniff`.
-- Avatar image bytes stay in the database; clients receive only authenticated, versioned image URLs.
-- Server errors return safe client-facing messages instead of internal details.
-- Role and ownership checks are enforced on the server, not only in the interface.
-
-## Project structure
-
-```text
+```
 src/
   app/
-    (app)/                 Authenticated application pages
-    api/                   Route handlers for authentication and resources
-    login/                 Sign-in experience
-    globals.css            Responsive design system and animations
-    layout.tsx             Root metadata, fonts, and global styles
-  components/
-    announcements/         Announcement forms and views
-    materials/             Material forms and library views
-    projects/              Project board, forms, details, and milestones
-    subjects/              Subject cards, forms, and management
-    team/                  Team directory and member management
-    ui/                    Shared brand, avatar, modal, and empty-state UI
-    AppShell.tsx           Desktop and mobile application navigation
-    AvatarForm.tsx         Self-service profile-picture controls
-    LoginForm.tsx          Member-first authentication form
-    ProfileForms.tsx       Password and social-profile forms
-    ThemeToggle.tsx        Persistent light/dark theme control
-  db/
-    index.ts               libSQL/Drizzle connection
-    schema.ts              Database tables and relationships
-  lib/
-    access.ts               Server-side subject visibility and access validation
-    api.ts                 API errors, validation helpers, and authorization
-    auth.ts                Password authentication and signed sessions
-    avatars.ts             Versioned avatar URL helper
-    avatar-data.ts         Server-side image validation
-    format.ts              Formatting and status helpers
-    member-summary.ts      Safe member summary mapping
-    permanent-members.ts   Fixed permanent-member directory
-    password.ts            scrypt password hashing and verification
-    permissions.ts         Shared full/restricted access predicates
-    projects.ts            Project queries and permission helpers
-    types.ts               Shared application types
-    validation.ts          Zod schemas and social URL normalization
-scripts/
-  seed.ts                  Idempotent academic seed data
-drizzle.config.ts         Drizzle database configuration
-.env.example              Environment variable template
+    (app)/            # Protected workspace (dashboard, subjects, materials, projects, polls, videos, news, team, profile)
+    api/              # Route handlers (auth, materials, projects, polls, announcements, members, dashboard)
+    login/            # Sign-in page
+  components/         # UI + feature components (dashboard, polls, videos, news, materials, projects, subjects)
+  db/                 # Drizzle schema + client
+  lib/                # Auth, access control, validation, telegram, youtube, news, polls, format
+public/
+  images/             # Banner + screenshots
 ```
 
-## Validation
+---
 
-Before deploying, run:
+## ☁️ Deployment
 
-```bash
-npm run check
-npm audit --omit=dev
-```
+1. Push to GitHub.
+2. Import the repository into **Vercel** (auto-deploys on every push to `main`).
+3. Add the environment variables above in **Vercel → Settings → Environment Variables**.
+4. Run the schema once against production:
+   ```bash
+   npx vercel env run --environment=production -- npm run db:push
+   ```
+5. Optional: add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to enable the Telegram mirror.
 
-For a dependency security check that includes development tools, run `npm audit`.
+---
 
-## Troubleshooting
-
-- **`SESSION_SECRET must be at least 32 characters`**: replace the placeholder with a long random value.
-- **`Set SEED_PASSWORD before seeding`**: add a temporary password of at least 8 characters to `.env.local`.
-- **Login fails after changing `SESSION_SECRET`**: existing sessions are invalidated; sign in again.
-- **Seed does not reset an existing password**: the seed script intentionally does not overwrite existing members. Use the admin member editor to set a new temporary password.
-- **Production data disappears**: confirm `DATABASE_URL` points to Turso rather than `file:local.db`.
+<div align="center">
+  <sub>Built with care for the 3rd Software Engineering Students Group · Section 2 · Group Hub</sub>
+</div>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Campus Collective">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9edb4"/>
+      <stop offset="0.55" stop-color="#cfe6a0"/>
+      <stop offset="1" stop-color="#c0db90"/>
+    </linearGradient>
+    <radialGradient id="blob1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ef7953" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ef7953" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blob2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8fb6c9" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#8fb6c9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" rx="28" fill="url(#bg)"/>
+  <circle cx="1030" cy="50" r="190" fill="url(#blob1)"/>
+  <circle cx="1130" cy="250" r="150" fill="url(#blob2)"/>
+  <circle cx="1120" cy="270" r="90" fill="#a9bd91" opacity="0.35"/>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif">
+    <text x="64" y="140" font-size="62" font-weight="800" fill="#111a16">Campus Collective</text>
+    <text x="66" y="186" font-size="23" fill="#3f5230">A shared academic workspace for your college group</text>
+    <text x="66" y="238" font-size="17" fill="#587344">Subjects · Materials · Announcements · Projects · Polls · Video Hub · Tech News</text>
+  </g>
+</svg>

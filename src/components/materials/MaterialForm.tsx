@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Link2, LoaderCircle, StickyNote } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -11,6 +11,13 @@ export function MaterialForm({ open, onClose, subjects, defaultSubjectId }: { op
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [type, setType] = useState<"link" | "note">("link");
+
+  // Reset per session so a reopened form is never stuck on a previous submit.
+  useEffect(() => {
+    if (!open) return;
+    setError("");
+    setLoading(false);
+  }, [open]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

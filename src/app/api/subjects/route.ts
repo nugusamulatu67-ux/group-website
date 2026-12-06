@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { subjects } from "@/db/schema";
-import { errorResponse, handleMutation, readJson } from "@/lib/api";
+import { errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { subjectSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       color: data.color ?? "sage",
       createdAt: new Date().toISOString(),
     }).returning({ id: subjects.id });
-    return NextResponse.json(created, { status: 201 });
+    return saved(created, 201);
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) {
       return NextResponse.json({ error: "That subject code already exists in this semester." }, { status: 409 });

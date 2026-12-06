@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, BookOpen, FileText, LoaderCircle, Plus, StickyNote, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -32,6 +32,12 @@ export function MaterialsView({ items, subjects, member, initialSubjectId, start
   const [deleting, setDeleting] = useState<string | null>(null);
   const visible = useMemo(() => subjectId ? items.filter((item) => item.subjectId === subjectId) : items, [items, subjectId]);
   const canWrite = canWriteWorkspace(member);
+  const restricted = !canWrite;
+
+  // Deep links such as /materials?new=1 open the form even after client-side navigation.
+  useEffect(() => {
+    if (startOpen) setOpen(true);
+  }, [startOpen]);
 
   async function remove(id: string) {
     if (!window.confirm("Remove this material from the group?")) return;
@@ -44,6 +50,14 @@ export function MaterialsView({ items, subjects, member, initialSubjectId, start
 
   return (
     <>
+      <div className="page-intro">
+        <div>
+          <span className="eyebrow">Shared knowledge</span>
+          <h2 className="page-title">Your group&apos;s study library.</h2>
+          <p className="page-subtitle">{restricted ? "Study resources from the subjects your admin has shared with you." : "Notes, references and links that make learning together easier. Share something useful today."}</p>
+        </div>
+        <div className="page-actions">{restricted ? <span className="badge badge-orange">Read-only access</span> : <button className="btn btn-primary" onClick={() => setOpen(true)}><Plus />Add material</button>}</div>
+      </div>
       <div className="filter-bar">
         <span className="muted" style={{ fontSize: 10, fontWeight: 700, marginRight: 4 }}>FILTER BY SUBJECT</span>
         <button className={`filter-chip ${!subjectId ? "active" : ""}`} onClick={() => setSubjectId("")}>All materials <span>{items.length}</span></button>

@@ -2,7 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { announcements, materials, projects, subjects } from "@/db/schema";
-import { ClientError, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { ClientError, errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { subjectSchema } from "@/lib/validation";
 
 type Context = { params: Promise<{ id: string }> };
@@ -20,7 +20,7 @@ export async function PATCH(request: Request, context: Context) {
       description: data.description || null,
       color: data.color ?? "sage",
     }).where(eq(subjects.id, id));
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     return errorResponse(error);
   }
@@ -41,7 +41,7 @@ export async function DELETE(request: Request, context: Context) {
       if (!subject) return NextResponse.json({ error: "Subject not found." }, { status: 404 });
       throw new ClientError("Move or remove this subject's materials, announcements and projects before deleting it.", 409);
     }
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     return errorResponse(error);
   }

@@ -1,18 +1,28 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import { inArray } from "drizzle-orm";
 import { BookOpen, FolderKanban, GitFork, Megaphone, Send, Sparkles } from "lucide-react";
 import { Brand } from "@/components/ui/Brand";
 import { LoginForm } from "@/components/LoginForm";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { db } from "@/db";
+import { members } from "@/db/schema";
 import { getCurrentMember } from "@/lib/auth";
-import { developerPortrait } from "@/lib/permanent-members";
+import { developerPortrait, permanentMembers } from "@/lib/permanent-members";
 
 export const metadata: Metadata = { title: "Sign in" };
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
   if (await getCurrentMember()) redirect("/dashboard");
+  const registrations = permanentMembers.map((member) => member.registrationNumber);
+  const avatarRows = await db.select({ registrationNumber: members.registrationNumber, avatarData: members.avatarData })
+    .from(members).where(inArray(members.registrationNumber, registrations));
+  const avatars: Record<string, string> = {};
+  for (const row of avatarRows) {
+    if (row.avatarData) avatars[row.registrationNumber] = row.avatarData;
+  }
   return (
     <main className="login-page">
       <section className="login-story">
@@ -47,7 +57,7 @@ export default async function LoginPage() {
           <span className="eyebrow"><Sparkles size={12} />Welcome back</span>
           <h2>Good to see you.</h2>
           <p>Choose your name, then enter your password to pick up exactly where you left off.</p>
-          <LoginForm />
+          <LoginForm avatars={avatars} />
         </div>
       </section>
     </main>

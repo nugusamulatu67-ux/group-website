@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { materials } from "@/db/schema";
-import { errorResponse, handleMutation, readJson } from "@/lib/api";
+import { errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { assertCanWriteWorkspace, validateSubjectAccess } from "@/lib/access";
 import { materialSchema } from "@/lib/validation";
 
@@ -21,7 +20,7 @@ export async function POST(request: Request) {
       authorId: member.id,
       createdAt: new Date().toISOString(),
     }).returning({ id: materials.id });
-    return NextResponse.json(created, { status: 201 });
+    return saved(created, 201);
   } catch (error) {
     return errorResponse(error);
   }

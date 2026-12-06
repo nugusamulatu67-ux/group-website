@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { announcements } from "@/db/schema";
-import { ClientError, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { ClientError, errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { announcementSchema } from "@/lib/validation";
 import { assertCanWriteWorkspace, validateSubjectAccess } from "@/lib/access";
 
@@ -25,7 +25,7 @@ export async function PATCH(request: Request, context: Context) {
       subjectId,
       pinned: member.role === "admin" ? data.pinned === true : existing.pinned,
     }).where(eq(announcements.id, id));
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     return errorResponse(error);
   }
@@ -40,7 +40,7 @@ export async function DELETE(request: Request, context: Context) {
     if (!existing) return NextResponse.json({ error: "Announcement not found." }, { status: 404 });
     if (existing.authorId !== member.id && member.role !== "admin") throw new ClientError("Only the author or an admin can remove this announcement.", 403);
     await db.delete(announcements).where(eq(announcements.id, id));
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     return errorResponse(error);
   }

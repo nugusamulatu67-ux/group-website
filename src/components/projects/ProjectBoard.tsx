@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, FolderKanban, Plus } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -25,6 +25,12 @@ export function ProjectBoard({ projects, subjects, members, currentMember, start
   const [subjectId, setSubjectId] = useState(defaultSubjectId ?? "");
   const visible = useMemo(() => subjectId ? projects.filter((project) => project.subjectId === subjectId) : projects, [projects, subjectId]);
   const canWrite = canWriteWorkspace(currentMember);
+  const restricted = !canWrite;
+
+  // Deep links such as /projects?new=1 open the form even after client-side navigation.
+  useEffect(() => {
+    if (startOpen) setOpen(true);
+  }, [startOpen]);
 
   function create(nextStatus: ProjectStatus) {
     setEditing(null);
@@ -34,6 +40,14 @@ export function ProjectBoard({ projects, subjects, members, currentMember, start
 
   return (
     <>
+      <div className="page-intro">
+        <div>
+          <span className="eyebrow">From plan to done</span>
+          <h2 className="page-title">Projects that keep moving.</h2>
+          <p className="page-subtitle">{restricted ? "Projects from the subjects your admin has shared with you. This view is read-only." : "Give every assignment a clear owner, a realistic deadline and a visible path to completion."}</p>
+        </div>
+        <div className="page-actions">{restricted ? <span className="badge badge-orange">Read-only access</span> : <button className="btn btn-primary" onClick={() => create("planning")}><Plus />New project</button>}</div>
+      </div>
       <div className="filter-bar"><span className="muted" style={{ fontSize: 10, fontWeight: 700 }}>SUBJECT</span><select className="form-input" style={{ width: "auto", minWidth: 210, padding: "8px 12px" }} value={subjectId} onChange={(event) => setSubjectId(event.target.value)}><option value="">All projects</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} — {subject.name}</option>)}</select><span className="filter-spacer" /><span className="muted" style={{ fontSize: 10 }}>{visible.length} {visible.length === 1 ? "project" : "projects"}</span></div>
       <div className="board">
         {projectStatuses.map((column) => {

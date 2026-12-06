@@ -7,7 +7,7 @@ import { SubjectCard } from "@/components/subjects/SubjectCard";
 import { db } from "@/db";
 import { announcements, materials, members, projects, subjects } from "@/db/schema";
 import { requireMember } from "@/lib/auth";
-import { getVisibleSubjects, visibleSubjectCondition } from "@/lib/access";
+import { getSubjectActivityCounts, getVisibleSubjects, visibleSubjectCondition } from "@/lib/access";
 import { memberAvatarUrl } from "@/lib/avatars";
 import { relativeDate } from "@/lib/format";
 import { isRestrictedMember } from "@/lib/permissions";
@@ -27,6 +27,7 @@ export default async function DashboardPage() {
   const currentSubjects = restricted
     ? await getVisibleSubjects(member)
     : await db.select().from(subjects).where(and(eq(subjects.year, 3), eq(subjects.semester, 1))).orderBy(subjects.code);
+  const activityCounts = await getSubjectActivityCounts(currentSubjects.map((subject) => subject.id));
   const [latestAnnouncement] = await db.select({
     id: announcements.id,
     title: announcements.title,
@@ -87,7 +88,7 @@ export default async function DashboardPage() {
         <section>
           <div className="section-heading"><div><h2>{restricted ? "Your subjects" : "This semester's subjects"}</h2><p>{restricted ? "Selected by your admin" : "Year 3 · First semester"}</p></div><Link href="/subjects" className="text-link">View all years <ArrowRight /></Link></div>
           <div className="subject-grid">
-            {currentSubjects.map((subject) => <SubjectCard key={subject.id} subject={subject} />)}
+            {currentSubjects.map((subject) => <SubjectCard key={subject.id} subject={subject} materialCount={activityCounts.get(subject.id)?.materials ?? 0} projectCount={activityCounts.get(subject.id)?.projects ?? 0} />)}
           </div>
         </section>
         <aside className="dashboard-side">

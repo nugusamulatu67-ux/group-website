@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -25,6 +25,17 @@ export function ProjectForm({ open, onClose, subjects, members, currentMember, p
   const [progress, setProgress] = useState(project?.progress ?? 0);
   const [leadId, setLeadId] = useState(project?.leadId ?? currentMember.id);
   const [selected, setSelected] = useState<string[]>(project?.members.map((member) => member.id) ?? [currentMember.id]);
+
+  // Reset per session so reopened forms never show values from a previous save.
+  useEffect(() => {
+    if (!open) return;
+    setStatus(project?.status ?? defaultStatus ?? "planning");
+    setProgress(project?.progress ?? 0);
+    setLeadId(project?.leadId ?? currentMember.id);
+    setSelected(project?.members.map((member) => member.id) ?? [currentMember.id]);
+    setError("");
+    setLoading(false);
+  }, [open]);
 
   function selectMember(id: string) {
     setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);

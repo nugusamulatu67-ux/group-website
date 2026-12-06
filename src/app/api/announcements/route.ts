@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { announcements } from "@/db/schema";
-import { errorResponse, handleMutation, readJson } from "@/lib/api";
+import { errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { assertCanWriteWorkspace, validateSubjectAccess } from "@/lib/access";
 import { announcementSchema } from "@/lib/validation";
 
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
       pinned: member.role === "admin" && data.pinned === true,
       createdAt: new Date().toISOString(),
     }).returning({ id: announcements.id });
-    return NextResponse.json(created, { status: 201 });
+    return saved(created, 201);
   } catch (error) {
     return errorResponse(error);
   }

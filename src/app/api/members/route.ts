@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { memberAllowedSubjects, members } from "@/db/schema";
-import { ClientError, apiMember, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { ClientError, apiMember, errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { validateAllowedSubjectIds } from "@/lib/access";
 import { isRestrictedMember } from "@/lib/permissions";
 import { normalizeRegistration } from "@/lib/format";
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       }
       return row;
     });
-    return NextResponse.json(created, { status: 201 });
+    return saved(created, 201);
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) {
       return NextResponse.json({ error: "A member with that registration number already exists." }, { status: 409 });

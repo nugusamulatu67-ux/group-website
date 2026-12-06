@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { milestones } from "@/db/schema";
-import { ClientError, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { ClientError, errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { canManageProject } from "@/lib/projects";
 import { milestoneSchema } from "@/lib/validation";
 
@@ -20,8 +19,8 @@ export async function POST(request: Request, context: Context) {
       title: data.title,
       dueDate: data.dueDate || null,
       createdAt: new Date().toISOString(),
-    }).returning({ id: milestones.id });
-    return NextResponse.json(created, { status: 201 });
+    }).returning({ id: milestones.id, title: milestones.title, completed: milestones.completed, dueDate: milestones.dueDate });
+    return saved(created, 201);
   } catch (error) {
     return errorResponse(error);
   }

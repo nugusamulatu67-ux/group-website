@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -25,6 +25,14 @@ export function AnnouncementForm({ open, onClose, subjects, announcement, isAdmi
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [pinned, setPinned] = useState(announcement?.pinned ?? false);
+
+  // Reset per session so reopened forms never show values from a previous save.
+  useEffect(() => {
+    if (!open) return;
+    setPinned(announcement?.pinned ?? false);
+    setError("");
+    setLoading(false);
+  }, [open, announcement]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

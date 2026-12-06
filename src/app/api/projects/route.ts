@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { projectMembers, projects } from "@/db/schema";
-import { errorResponse, handleMutation, readJson } from "@/lib/api";
+import { errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { assertCanWriteWorkspace, validateSubjectAccess } from "@/lib/access";
 import { validateProjectMemberIds } from "@/lib/projects";
 import { projectSchema } from "@/lib/validation";
@@ -32,7 +31,7 @@ export async function POST(request: Request) {
       await tx.insert(projectMembers).values(teamIds.map((memberId) => ({ projectId: row.id, memberId })));
       return row;
     });
-    return NextResponse.json(created, { status: 201 });
+    return saved(created, 201);
   } catch (error) {
     return errorResponse(error);
   }

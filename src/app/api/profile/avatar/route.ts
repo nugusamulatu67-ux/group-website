@@ -1,8 +1,7 @@
 import { eq } from "drizzle-orm";
-import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { members } from "@/db/schema";
-import { ClientError, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { ClientError, errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { parseAvatarDataUrl } from "@/lib/avatar-data";
 import { memberAvatarUrl } from "@/lib/avatars";
 import { avatarSchema } from "@/lib/validation";
@@ -25,7 +24,7 @@ export async function POST(request: Request) {
     const [updated] = await db.update(members).set({ avatarData: image.dataUrl, avatarUpdatedAt })
       .where(eq(members.id, member.id)).returning({ id: members.id, avatarUpdatedAt: members.avatarUpdatedAt });
     if (!updated) throw new ClientError("Your member profile could not be found.", 404);
-    return NextResponse.json({ avatarUrl: memberAvatarUrl(updated) });
+    return saved({ avatarUrl: memberAvatarUrl(updated) });
   } catch (error) {
     return errorResponse(error);
   }
@@ -35,7 +34,7 @@ export async function DELETE(request: Request) {
   try {
     const member = await handleMutation(request);
     await db.update(members).set({ avatarData: null, avatarUpdatedAt: null }).where(eq(members.id, member.id));
-    return NextResponse.json({ ok: true, avatarUrl: null });
+    return saved({ ok: true, avatarUrl: null });
   } catch (error) {
     return errorResponse(error);
   }

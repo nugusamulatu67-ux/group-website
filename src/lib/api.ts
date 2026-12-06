@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { getCurrentMember } from "./auth";
@@ -52,4 +53,9 @@ export async function apiMember(adminOnly = false) {
 export async function handleMutation(request: Request, adminOnly = false) {
   assertSameOrigin(request);
   return apiMember(adminOnly);
+}
+
+export function saved(data: unknown = { ok: true }, status = 200) {
+  revalidatePath("/", "layout");
+  return NextResponse.json(data, { status });
 }

@@ -6,7 +6,7 @@ import { ArrowRight, ChevronRight, Eye, EyeOff, LockKeyhole, UserRound } from "l
 import { Avatar } from "@/components/ui/Avatar";
 import { developerPortrait, permanentMembers } from "@/lib/permanent-members";
 
-export function LoginForm() {
+export function LoginForm({ avatars = {} }: { avatars?: Record<string, string> }) {
   const router = useRouter();
   const passwordRef = useRef<HTMLInputElement>(null);
   const [selectedRegistration, setSelectedRegistration] = useState("");
@@ -17,6 +17,7 @@ export function LoginForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const selectedMember = permanentMembers.find((member) => member.registrationNumber === selectedRegistration);
+  const avatarFor = (registrationNumber: string) => avatars[registrationNumber] ?? (registrationNumber === "1729/17" ? developerPortrait : null);
 
   useEffect(() => {
     if (selectedMember) passwordRef.current?.focus();
@@ -66,7 +67,7 @@ export function LoginForm() {
         <div className="quick-login-heading"><span>Permanent group members</span><small>Choose your name to continue</small></div>
         <div className="quick-member-list">
           {permanentMembers.map((member) => <button type="button" className="quick-member" key={member.registrationNumber} onClick={() => selectMember(member.registrationNumber)}>
-            <Avatar name={member.fullName} src={member.registrationNumber === "1729/17" ? developerPortrait : null} size="md" />
+            <Avatar name={member.fullName} src={avatarFor(member.registrationNumber)} size="md" />
             <span><strong>{member.fullName}</strong><small>{member.role === "admin" ? "Group admin" : "Permanent member"}</small></span>
             <ChevronRight />
           </button>)}
@@ -77,7 +78,7 @@ export function LoginForm() {
       <form className="login-form" onSubmit={submit}>
         {error && <div className="login-error" role="alert">{error}</div>}
         {selectedMember && <div className="selected-member">
-          <Avatar name={selectedMember.fullName} src={selectedMember.registrationNumber === "1729/17" ? developerPortrait : null} size="lg" />
+          <Avatar name={selectedMember.fullName} src={avatarFor(selectedMember.registrationNumber)} size="lg" />
           <div><span>Signing in as</span><strong>{selectedMember.fullName}</strong></div>
           <button type="button" onClick={() => { setSelectedRegistration(""); setIdentifier(""); setPassword(""); setError(""); }}>Change</button>
         </div>}

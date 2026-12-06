@@ -1,8 +1,7 @@
 import { eq } from "drizzle-orm";
-import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { projectMembers, projects } from "@/db/schema";
-import { ClientError, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { ClientError, errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { canManageProject, validateProjectMemberIds } from "@/lib/projects";
 import { assertCanWriteWorkspace, validateSubjectAccess } from "@/lib/access";
 import { projectSchema } from "@/lib/validation";
@@ -34,7 +33,7 @@ export async function PATCH(request: Request, context: Context) {
       await tx.delete(projectMembers).where(eq(projectMembers.projectId, id));
       await tx.insert(projectMembers).values(teamIds.map((memberId) => ({ projectId: id, memberId })));
     });
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     return errorResponse(error);
   }
@@ -47,7 +46,7 @@ export async function DELETE(request: Request, context: Context) {
     const { id } = await context.params;
     if (!await canManageProject(member, id)) throw new ClientError("Only the project lead, assigned team or an admin can remove this project.", 403);
     await db.delete(projects).where(eq(projects.id, id));
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     return errorResponse(error);
   }

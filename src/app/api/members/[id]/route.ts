@@ -3,7 +3,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { memberAllowedSubjects, members } from "@/db/schema";
-import { ClientError, errorResponse, handleMutation, readJson } from "@/lib/api";
+import { ClientError, errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { validateAllowedSubjectIds } from "@/lib/access";
 import { normalizeRegistration } from "@/lib/format";
 import { hashPassword } from "@/lib/password";
@@ -47,7 +47,7 @@ export async function PATCH(request: Request, context: Context) {
         await tx.insert(memberAllowedSubjects).values(allowedSubjectIds.map((subjectId) => ({ memberId: id, subjectId })));
       }
     });
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) {
       return NextResponse.json({ error: "A member with that registration number already exists." }, { status: 409 });
@@ -68,7 +68,7 @@ export async function DELETE(request: Request, context: Context) {
       if (!others.length) throw new ClientError("Keep at least one admin on the team.");
     }
     await db.delete(members).where(eq(members.id, id));
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     return errorResponse(error);
   }

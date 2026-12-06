@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { milestones } from "@/db/schema";
-import { errorResponse, handleMutation, readJson } from "@/lib/api";
+import { errorResponse, handleMutation, readJson, saved } from "@/lib/api";
 import { assertCanWriteWorkspace } from "@/lib/access";
 import { canManageProject } from "@/lib/projects";
 import { z } from "zod";
@@ -34,7 +34,7 @@ export async function PATCH(request: Request, context: Context) {
       ...(data.completed !== undefined ? { completed: data.completed } : {}),
       ...(data.dueDate !== undefined ? { dueDate: data.dueDate || null } : {}),
     }).where(eq(milestones.id, id));
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     return errorResponse(error);
   }
@@ -46,7 +46,7 @@ export async function DELETE(request: Request, context: Context) {
     const access = await milestoneAccess(request, id);
     if (access.error) return access.error;
     await db.delete(milestones).where(eq(milestones.id, id));
-    return NextResponse.json({ ok: true });
+    return saved();
   } catch (error) {
     return errorResponse(error);
   }

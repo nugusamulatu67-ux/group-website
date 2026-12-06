@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, Megaphone, Pencil, Pin, Plus, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -16,6 +16,12 @@ export function AnnouncementsView({ items, subjects, member, startOpen }: { item
   const [open, setOpen] = useState(startOpen);
   const [editing, setEditing] = useState<AnnouncementItem | null>(null);
   const canWrite = canWriteWorkspace(member);
+  const restricted = !canWrite;
+
+  // Deep links such as /announcements?new=1 open the form even after client-side navigation.
+  useEffect(() => {
+    if (startOpen) setOpen(true);
+  }, [startOpen]);
 
   async function remove(item: AnnouncementItem) {
     if (!window.confirm("Remove this announcement?")) return;
@@ -26,6 +32,14 @@ export function AnnouncementsView({ items, subjects, member, startOpen }: { item
 
   return (
     <>
+      <div className="page-intro">
+        <div>
+          <span className="eyebrow">Group noticeboard</span>
+          <h2 className="page-title">Stay in the loop.</h2>
+          <p className="page-subtitle">{restricted ? "Updates from the subjects your admin has shared with you." : "Important updates, reminders and deadlines — without digging through endless chat messages."}</p>
+        </div>
+        <div className="page-actions">{restricted ? <span className="badge badge-orange">Read-only access</span> : <button className="btn btn-primary" onClick={() => { setEditing(null); setOpen(true); }}><Plus />New announcement</button>}</div>
+      </div>
       {items.length ? <div className="announcement-list">{items.map((item) => {
         const canEdit = canWrite && (item.authorId === member.id || member.role === "admin");
         return <article className={`card announcement-card ${item.pinned ? "pinned" : ""}`} key={item.id}>

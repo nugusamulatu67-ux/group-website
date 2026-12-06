@@ -1,7 +1,7 @@
 import "server-only";
-import { eq, inArray, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { count, eq, inArray, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { memberAllowedSubjects, subjects } from "@/db/schema";
+import { materials, memberAllowedSubjects, projects, subjects } from "@/db/schema";
 import { ClientError } from "./api";
 import { isRestrictedMember } from "./permissions";
 import type { AccessContext } from "./types";
@@ -39,6 +39,27 @@ export async function validateSubjectAccess(viewer: AccessViewer, subjectId?: st
 
 export async function getVisibleSubjects(viewer: AccessViewer) {
   return db.select().from(subjects).where(visibleSubjectCondition(viewer, subjects.id)).orderBy(subjects.year, subjects.semester, subjects.code);
+}
+
+export async function getSubjectActivityCounts(subjectIds: string[]) {
+  const counts = new Map<string, { materials: number; projects: number }>();
+  for (const id of subjectIds) counts.set(id, { materials: 0, projects: 0 });
+  if (!subjectIds.length) return counts;
+  const [materialRows, projectRows] = await Promise.all([
+    db.select({ subjectId: materials.subjectId, value: count() }).from(materials).where(inArray(materials.subjectId, subjectIds)).groupBy(materials.subjectId),
+    db.select({ subjectId: projects.subjectId, value: count() }).from(projects).where(inArray(projects.subjectId, subjectIds)).groupBy(projects.subjectId),
+  ]);
+  for (const row of materialRows) {
+    if (!row.subjectId) continue;
+    const current = counts.get(row.subjectId) ?? { materials: 0, projects: 0 };
+    counts.set(row.subjectId, { ...current, materials: row.value });
+  }
+  for (const row of projectRows) {
+    if (!row.subjectId) continue;
+    const current = counts.get(row.subjectId) ?? { materials: 0, projects: 0 };
+    counts.set(row.subjectId, { ...current, projects: row.value });
+  }
+  return counts;
 }
 
 export async function validateAllowedSubjectIds(subjectIds: string[]) {

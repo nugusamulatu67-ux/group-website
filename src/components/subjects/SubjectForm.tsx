@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -25,6 +25,14 @@ export function SubjectForm({ open, onClose, subject, year, semester }: {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [color, setColor] = useState(subject?.color ?? "sage");
+
+  // Reset per session so reopened forms never show values from a previous save.
+  useEffect(() => {
+    if (!open) return;
+    setColor(subject?.color ?? "sage");
+    setError("");
+    setLoading(false);
+  }, [open]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

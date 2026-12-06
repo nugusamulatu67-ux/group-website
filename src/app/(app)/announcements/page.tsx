@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Plus } from "lucide-react";
 import { desc, eq } from "drizzle-orm";
 import { AnnouncementsView } from "@/components/announcements/AnnouncementsView";
 import { db } from "@/db";
@@ -27,9 +25,6 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   ]);
   const summary = toMemberSummary(member);
   return (
-    <>
-      <div className="page-intro"><div><span className="eyebrow">Group noticeboard</span><h2 className="page-title">Stay in the loop.</h2><p className="page-subtitle">{restricted ? "Updates from the subjects your admin has shared with you." : "Important updates, reminders and deadlines — without digging through endless chat messages."}</p></div><div className="page-actions">{restricted ? <span className="badge badge-orange">Read-only access</span> : <Link href="?new=1" className="btn btn-primary"><Plus />New announcement</Link>}</div></div>
-      <AnnouncementsView items={items} subjects={subjectRows} member={summary} startOpen={params.new === "1" && !restricted} />
-    </>
+    <AnnouncementsView items={items} subjects={subjectRows} member={summary} startOpen={params.new === "1" && !restricted} />
   );
 }

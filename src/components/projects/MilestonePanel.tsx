@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ListChecks, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -15,6 +15,11 @@ export function MilestonePanel({ projectId, initialMilestones, canManage }: { pr
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
+
+  // Server responses (after add/complete/remove and router.refresh) are the source of truth.
+  useEffect(() => {
+    setItems(initialMilestones);
+  }, [initialMilestones]);
 
   async function update(id: string, data: { completed?: boolean }) {
     setBusy(id);

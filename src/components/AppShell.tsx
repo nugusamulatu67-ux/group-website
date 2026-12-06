@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   BarChart3, Bell, BookOpen, FolderKanban, GraduationCap, Home, LayoutDashboard, LogOut,
-  Megaphone, Menu, MonitorPlay, Search, Settings2, Users, X,
+  Megaphone, Menu, MonitorPlay, Newspaper, Search, Settings2, Users, X,
 } from "lucide-react";
 import { Avatar } from "./ui/Avatar";
 import { Brand } from "./ui/Brand";
@@ -21,6 +21,7 @@ const navigation = [
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/polls", label: "Polls", icon: BarChart3 },
   { href: "/videos", label: "Video hub", icon: MonitorPlay },
+  { href: "/news", label: "Tech news", icon: Newspaper },
 ];
 
 const titles: Record<string, string> = {
@@ -31,6 +32,7 @@ const titles: Record<string, string> = {
   projects: "Projects",
   polls: "Polls",
   videos: "Video hub",
+  news: "Tech news",
   team: "Our team",
   profile: "My profile",
   search: "Search",

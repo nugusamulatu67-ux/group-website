@@ -28,6 +28,7 @@ Repository: [nugusamulatu67-ux/group-website](https://github.com/nugusamulatu67-
 - **Video hub** with searchable study and coding YouTube topics, plus inline YouTube playback for video links shared as materials.
 - **Customizable overview** so each member can show, hide and reorder their dashboard widgets.
 - **Telegram mirror** that posts new announcements to a channel when `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are configured.
+- **Tech news** page that aggregates headlines from the free Hacker News and Dev.to APIs (no key required), with search and source filters.
 
 ## Seeded academic data
 

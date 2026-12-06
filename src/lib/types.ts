@@ -77,3 +77,19 @@ export type DashboardWidgetLayout = {
   order: DashboardWidgetId[];
   hidden: DashboardWidgetId[];
 };
+
+export type NewsSource = "hackernews" | "devto";
+
+export type NewsItem = {
+  id: string;
+  source: NewsSource;
+  title: string;
+  url: string;
+  description: string | null;
+  image: string | null;
+  author: string | null;
+  score: number;
+  comments: number;
+  publishedAt: string | null;
+  tags: string[];
+};

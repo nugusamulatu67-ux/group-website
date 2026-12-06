@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   BarChart3, Bell, BookOpen, FolderKanban, GraduationCap, Home, LayoutDashboard, LogOut,
   Megaphone, Menu, MonitorPlay, Newspaper, Search, Settings2, Users, X,
@@ -41,6 +42,7 @@ const titles: Record<string, string> = {
 export function AppShell({ member, announcementCount, subjectCount, children }: { member: MemberSummary; announcementCount: number; subjectCount: number; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -117,7 +119,16 @@ export function AppShell({ member, announcementCount, subjectCount, children }: 
             <Link href="/profile" className="topbar-avatar"><Avatar name={member.fullName} src={member.avatarUrl} size="md" /></Link>
           </div>
         </header>
-        <div className="page-content">{children}</div>
+        <div className="page-content">
+          <motion.div
+            key={pathname}
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+          >
+            {children}
+          </motion.div>
+        </div>
       </main>
 
       <nav className="mobile-bottom-nav" aria-label="Quick navigation">

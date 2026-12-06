@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, ChevronUp, LoaderCircle, Settings2, X } from "lucide-react";
+import { Reveal } from "@/components/ui/motion";
 import type { DashboardWidgetId } from "@/lib/types";
 
 export type DashboardWidget = { id: DashboardWidgetId; label: string; node: React.ReactNode };
@@ -97,7 +98,11 @@ export function DashboardWidgets({ widgets, initialOrder, initialHidden }: { wid
       )}
 
       <div className="widget-stack">
-        {visible.map((id) => <div className="widget-block" key={id}>{byId.get(id)?.node}</div>)}
+        {visible.map((id, index) => (
+          <Reveal key={id} delay={index * 0.06} className="widget-block">
+            {byId.get(id)?.node}
+          </Reveal>
+        ))}
       </div>
     </div>
   );

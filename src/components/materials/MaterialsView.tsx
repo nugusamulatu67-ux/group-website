@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, BookOpen, FileText, LoaderCircle, Plus, StickyNote, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Reveal } from "@/components/ui/motion";
 import { YouTubeEmbed } from "@/components/ui/YouTubeEmbed";
 import { MaterialForm } from "./MaterialForm";
 import { memberAvatarUrl } from "@/lib/avatars";
@@ -52,14 +53,16 @@ export function MaterialsView({ items, subjects, member, initialSubjectId, start
 
   return (
     <>
-      <div className="page-intro">
-        <div>
-          <span className="eyebrow">Shared knowledge</span>
-          <h2 className="page-title">Your group&apos;s study library.</h2>
-          <p className="page-subtitle">{restricted ? "Study resources from the subjects your admin has shared with you." : "Notes, references and links that make learning together easier. Share something useful today."}</p>
+      <Reveal>
+        <div className="page-intro">
+          <div>
+            <span className="eyebrow">Shared knowledge</span>
+            <h2 className="page-title">Everything you need to study.</h2>
+            <p className="page-subtitle">Lecture notes, explainers and reference links — organised by subject and always up to date.</p>
+          </div>
+          <div className="page-actions">{restricted ? <span className="badge badge-orange">Read-only access</span> : <button className="btn btn-primary" onClick={() => setOpen(true)}><Plus />Add material</button>}</div>
         </div>
-        <div className="page-actions">{restricted ? <span className="badge badge-orange">Read-only access</span> : <button className="btn btn-primary" onClick={() => setOpen(true)}><Plus />Add material</button>}</div>
-      </div>
+      </Reveal>
       <div className="filter-bar">
         <span className="muted" style={{ fontSize: 10, fontWeight: 700, marginRight: 4 }}>FILTER BY SUBJECT</span>
         <button className={`filter-chip ${!subjectId ? "active" : ""}`} onClick={() => setSubjectId("")}>All materials <span>{items.length}</span></button>

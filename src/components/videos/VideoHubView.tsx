@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { BookOpen, Code2, ExternalLink, MonitorPlay, Search } from "lucide-react";
+import { Reveal } from "@/components/ui/motion";
 import { youtubeSearchUrl } from "@/lib/youtube";
 import type { CatalogVideo, VideoCategory } from "@/lib/video-catalog";
 
@@ -25,14 +26,16 @@ export function VideoHubView({ videos }: { videos: CatalogVideo[] }) {
 
   return (
     <>
-      <div className="page-intro">
-        <div>
-          <span className="eyebrow">Learn beyond the lecture</span>
-          <h2 className="page-title">Your video study hub.</h2>
-          <p className="page-subtitle">Hand-picked YouTube topics for study and coding. Search, filter and jump straight into a lesson.</p>
+      <Reveal>
+        <div className="page-intro">
+          <div>
+            <span className="eyebrow">Learn beyond the lecture</span>
+            <h2 className="page-title">Your video study hub.</h2>
+            <p className="page-subtitle">Hand-picked YouTube topics for study and coding. Search, filter and jump straight into a lesson.</p>
+          </div>
+          <div className="page-actions"><span className="badge badge-admin"><MonitorPlay />YouTube</span></div>
         </div>
-        <div className="page-actions"><span className="badge badge-admin"><MonitorPlay />YouTube</span></div>
-      </div>
+      </Reveal>
 
       <div className="video-search">
         <Search />
@@ -49,29 +52,31 @@ export function VideoHubView({ videos }: { videos: CatalogVideo[] }) {
         ))}
       </div>
 
-      {(["study", "coding"] as const).map((category) => {
+      {(["study", "coding"] as const).map((category, index) => {
         const items = filtered.filter((video) => video.category === category);
         if (!items.length) return null;
         const meta = categoryMeta[category];
         const Icon = meta.icon;
         return (
-          <section className="video-section" key={category}>
-            <div className="section-heading"><div><h2><Icon />{meta.label} videos</h2><p>{meta.blurb}</p></div><span className="muted" style={{ fontSize: 11 }}>{items.length} topics</span></div>
-            <div className="video-grid">
-              {items.map((video) => (
-                <a className="card video-card" key={video.id} href={youtubeSearchUrl(video.query)} target="_blank" rel="noreferrer">
-                  <div className={`video-card-icon ${category}`}><Icon /></div>
-                  <div className="video-card-body">
-                    <h3>{video.title}</h3>
-                    <span className="video-channel">{video.channel}</span>
-                    <p>{video.description}</p>
-                    <div className="video-tags">{video.tags.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</div>
-                  </div>
-                  <span className="video-card-cta">Watch <ExternalLink /></span>
-                </a>
-              ))}
-            </div>
-          </section>
+          <Reveal key={category} delay={index * 0.06}>
+            <section className="video-section">
+              <div className="section-heading"><div><h2><Icon />{meta.label} videos</h2><p>{meta.blurb}</p></div><span className="muted" style={{ fontSize: 11 }}>{items.length} topics</span></div>
+              <div className="video-grid">
+                {items.map((video) => (
+                  <a className="card video-card" key={video.id} href={youtubeSearchUrl(video.query)} target="_blank" rel="noreferrer">
+                    <div className={`video-card-icon ${category}`}><Icon /></div>
+                    <div className="video-card-body">
+                      <h3>{video.title}</h3>
+                      <span className="video-channel">{video.channel}</span>
+                      <p>{video.description}</p>
+                      <div className="video-tags">{video.tags.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</div>
+                    </div>
+                    <span className="video-card-cta">Watch <ExternalLink /></span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          </Reveal>
         );
       })}
 
